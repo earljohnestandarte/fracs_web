@@ -1,0 +1,188 @@
+import React, { useState, useEffect } from "react";
+import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
+import { fetchExcusesByOrganization } from "../../api/excuseApi";
+import { fetchEventsByOrganization } from "../../api/eventsAPI";
+import EventModal from "../../components/Modal/EventModal";
+import EventCard from "../../components/Cards/EventCard";
+import Snackbar from "../../components/Snackbars/Snackbar";
+import Calendar from "../../components/Calendar/Calendar";
+
+function FacultyDashboard() {
+  const [ excuses, setExcuses ] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [ events, setEvents ] = useState([]);
+  const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const organization_id = user?.organization_id;
+
+    if (organization_id) {
+      fetchExcusesByOrganization(organization_id)
+        .then((data) => {
+          setExcuses(data);
+        })
+        .catch((error) => {
+          console.error("Error fetching excuses per organization: " + error);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const organizationId = user?.organization_id;
+  
+      if (organizationId) {
+        fetchEventsByOrganization(organizationId)
+          .then((data) => {
+            setEvents(data);
+          })
+          .catch((error) => {
+            console.error("Error fetching events:", error);
+          });
+      }
+    }, []);
+
+  // Only show pending
+  const pendingExcuses = excuses.filter((excuse) => excuse.status === "pending");
+
+  // ---- Event Categorization ----
+  const today = new Date();
+  const localDate = today.toLocaleDateString("en-CA"); // yyyy-mm-dd format
+  console.log(localDate);
+
+  const eventsToday = events.filter((event) => event.end_date === localDate);
+  const recentEvents = events.filter((event) => event.end_date < localDate);
+  const upcomingEvents = events.filter((event) => event.end_date > localDate);
+
+  const renderEventSection = (title, eventList) => (
+    <div className="mt-8">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">{title}</h2>
+      {eventList.length > 0 ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {eventList.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onView={(event) => setSelectedEvent(event)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="text-gray-500">No {title.toLowerCase()}.</p>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <Calendar />
+
+      {/* Pending Requests */}
+      <div className="mt-10">
+        <h2 className="text-lg font-semibold text-gray-900 mb-6">Pending Excuses</h2>
+
+        <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm">
+          <table className="min-w-full divide-y divide-gray-200 bg-white">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Email</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Event</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Reason</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">File</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Date</th>
+                <th className="px-6 py-4 text-center text-sm font-semibold text-gray-600">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+              {pendingExcuses.length > 0 ? (
+                pendingExcuses.map((excuse) => (
+                  <tr
+                    key={excuse.id}
+                    className="hover:bg-gray-50 transition-colors duration-200"
+                  >
+                    <td className="px-6 py-4">{excuse.email}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{excuse.event_title}</td>
+                    <td className="px-6 py-4">{excuse.reason}</td>
+                    <td className="px-6 py-4">
+                      {excuse.file_path && (
+                        <a
+                          href={JSON.parse(excuse.file_path)[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline"
+                        >
+                          View File
+                        </a>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-gray-500">
+                      {new Date(excuse.created_at).toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4 text-center space-x-2">
+                      <button
+                        className="px-3 py-1 text-sm font-medium text-white bg-green-500 hover:bg-green-600 rounded-lg shadow-sm transition-colors"
+                        onClick={() => alert(`Approved excuse ID: ${excuse.id}`)}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        className="px-3 py-1 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm transition-colors"
+                        onClick={() => alert(`Rejected excuse ID: ${excuse.id}`)}
+                      >
+                        Reject
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
+                    <div className="flex flex-col items-center space-y-2">
+                      <svg
+                        className="w-10 h-10 text-gray-300"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 9v3.75m-9.303 3.376a9.038 9.038 0 01-.697-3.5A9 9 0 1112 21a9 9 0 01-8.303-4.874z"
+                        />
+                      </svg>
+                      <p className="text-sm font-medium">No pending excuses</p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {renderEventSection("Events Today", eventsToday)}
+      {renderEventSection("Recent Events", recentEvents)}
+      {renderEventSection("Upcoming Events", upcomingEvents)}
+
+      {/* Modal */}
+      {selectedEvent && (
+        <EventModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          setSnackbar={setSnackbar}
+        />
+      )}
+      {snackbar.visible && (
+        <Snackbar
+          message={snackbar.message}
+          type={snackbar.type}
+          onClose={() => setSnackbar({ ...snackbar, visible: false })}
+        />
+      )}
+    </>
+  );
+}
+
+export default FacultyDashboard;
