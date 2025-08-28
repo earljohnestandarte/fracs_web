@@ -114,15 +114,23 @@ function EventForm({ onClose, onSuccess }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Step Progress */}
-      <div className="flex items-center justify-between mb-6">
-        {[1, 2, 3, 4].map((s) => (
-          <div
-            key={s}
-            className={`flex-1 h-2 rounded-full mx-1 ${
-              step >= s ? "bg-indigo-500" : "bg-gray-200"
-            }`}
-          />
-        ))}
+      <div className="flex items-center justify-between mb-8">
+        {['Basic Info', 'Schedule', 'Categorization', 'Audience'].map((label, i) => {
+          const stepNum = i + 1;
+          const active = step >= stepNum;
+          return (
+            <div key={label} className="flex-1 flex items-center">
+              <div className={`w-8 h-8 flex items-center justify-center rounded-full font-bold
+                ${active ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                {stepNum}
+              </div>
+              <span className={`ml-2 text-sm ${active ? 'text-indigo-600' : 'text-gray-400'}`}>
+                {label}
+              </span>
+              {stepNum < 4 && <div className="flex-1 h-0.5 mx-4 bg-gray-200" />}
+            </div>
+          );
+        })}
       </div>
 
       {/* Step 1: Basic Info */}
@@ -161,40 +169,76 @@ function EventForm({ onClose, onSuccess }) {
       {/* Step 2: Schedule */}
       {step === 2 && (
         <>
-          <h3 className="text-md font-semibold">Schedule</h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Schedule</h3>
+
           <div className="grid grid-cols-2 gap-4">
-            <input
-              type="date"
-              name="start_date"
-              value={form.start_date}
-              onChange={handleChange}
-              className="w-full border p-3 rounded-lg"
-              required
-            />
-            <input
-              type="date"
-              name="end_date"
-              value={form.end_date}
-              onChange={handleChange}
-              className="w-full border p-3 rounded-lg"
-              required
-            />
-            <input
-              type="time"
-              name="start_time"
-              value={form.start_time}
-              onChange={handleChange}
-              className="w-full border p-3 rounded-lg"
-              required
-            />
-            <input
-              type="time"
-              name="end_time"
-              value={form.end_time}
-              onChange={handleChange}
-              className="w-full border p-3 rounded-lg"
-              required
-            />
+            {/* Start Date */}
+            <div className="flex flex-col">
+              <label htmlFor="start_date" className="mb-1 text-sm font-medium text-gray-700">
+                Start Date
+              </label>
+              <input
+                id="start_date"
+                type="date"
+                name="start_date"
+                value={form.start_date}
+                onChange={handleChange}
+                className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+              <span className="mt-1 text-xs text-gray-500">When your event begins</span>
+            </div>
+
+            {/* End Date */}
+            <div className="flex flex-col">
+              <label htmlFor="end_date" className="mb-1 text-sm font-medium text-gray-700">
+                End Date
+              </label>
+              <input
+                id="end_date"
+                type="date"
+                name="end_date"
+                value={form.end_date}
+                onChange={handleChange}
+                className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+              <span className="mt-1 text-xs text-gray-500">When your event wraps up</span>
+            </div>
+
+            {/* Start Time */}
+            <div className="flex flex-col">
+              <label htmlFor="start_time" className="mb-1 text-sm font-medium text-gray-700">
+                Start Time
+              </label>
+              <input
+                id="start_time"
+                type="time"
+                name="start_time"
+                value={form.start_time}
+                onChange={handleChange}
+                className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+              <span className="mt-1 text-xs text-gray-500">Event starting time</span>
+            </div>
+
+            {/* End Time */}
+            <div className="flex flex-col">
+              <label htmlFor="end_time" className="mb-1 text-sm font-medium text-gray-700">
+                End Time
+              </label>
+              <input
+                id="end_time"
+                type="time"
+                name="end_time"
+                value={form.end_time}
+                onChange={handleChange}
+                className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+              <span className="mt-1 text-xs text-gray-500">Event ending time</span>
+            </div>
           </div>
         </>
       )}
@@ -250,15 +294,15 @@ function EventForm({ onClose, onSuccess }) {
                 <div className="flex flex-wrap gap-2">
                   {list.map((aud) => (
                     <button
-                      type="button"
                       key={aud.id}
+                      type="button"
                       onClick={() => toggleAudience(aud.id)}
-                      className={`px-3 py-1 rounded-full border text-sm ${
-                        form.audience.includes(aud.id)
-                          ? "bg-indigo-600 text-white"
-                          : "bg-gray-100 text-gray-700"
-                      }`}
+                      className={`px-3 py-1 rounded-full border text-sm flex items-center gap-1 transition 
+                        ${form.audience.includes(aud.id)
+                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                          : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'}`}
                     >
+                      {form.audience.includes(aud.id) ? '✔' : '+'}
                       {aud.target}
                     </button>
                   ))}

@@ -1,145 +1,110 @@
 import React, { useState } from "react";
 import { Calendar, MapPin, Clock, Tag, User, X } from "lucide-react";
-import ExcuseModal from "./ExcuseModal"; // import the excuse modal
+import ExcuseModal from "./ExcuseModal";
 
 const EventModal = ({ event, onClose, setSnackbar }) => {
   const [showExcuseModal, setShowExcuseModal] = useState(false);
-
   if (!event) return null;
+
+  const audienceGroups = [
+    { key: "organization", label: "Organizations", color: "bg-purple-100 text-purple-700" },
+    { key: "year_level", label: "Year Levels", color: "bg-blue-100 text-blue-700" },
+    { key: "program", label: "Programs", color: "bg-green-100 text-green-700" },
+  ];
 
   return (
     <>
-      {/* Event Modal */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-        <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 relative">
-          {/* Close button */}
-          <button
-            className="absolute top-4 right-4 text-gray-500 hover:text-gray-800"
-            onClick={onClose}
-          >
-            <X className="w-5 h-5" />
-          </button>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
+          {/* Header */}
+          <div className="flex items-start justify-between border-b border-gray-100 p-6">
+            <h2 className="text-2xl font-bold text-gray-800 leading-tight">{event.title}</h2>
+            <button
+              className="text-gray-400 hover:text-gray-600 transition"
+              onClick={onClose}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-          {/* Title */}
-          <h2 className="text-3xl font-bold text-[#4b121e] mb-6">
-            {event.title}
-          </h2>
-
-          {/* Date & Time */}
-          <div className="flex items-center gap-6 mb-4 text-base text-gray-700">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-gray-500" />
-              {new Date(event.start_date).toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
+          {/* Body */}
+          <div className="p-6 space-y-6">
+            {/* Date & Time */}
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-gray-700 text-sm">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-gray-500" />
+                {new Date(event.start_date).toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-gray-500" />
+                {event.start_time} – {event.end_time}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-gray-500" />
-              {event.start_time} - {event.end_time}
+
+            {/* Location */}
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <MapPin className="w-4 h-4 text-gray-500" />
+              {event.location}
+            </div>
+
+            {/* Description */}
+            {event.description && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-1">Description</h3>
+                <p className="text-gray-600 leading-relaxed text-sm">{event.description}</p>
+              </div>
+            )}
+
+            {/* Audiences */}
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 mb-2">Audience</h3>
+              {audienceGroups.map(
+                (group) =>
+                  event.audiences?.includes(group.key) && (
+                    <div key={group.key} className="mb-3">
+                      <p className="text-xs text-gray-500 mb-1">{group.label}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {event.audiences
+                          .split(",")
+                          .map((aud) => aud.trim())
+                          .filter((aud) => aud.includes(group.key))
+                          .map((aud, i) => (
+                            <span
+                              key={i}
+                              className={`px-3 py-1 rounded-full text-sm ${group.color}`}
+                            >
+                              {aud.replace(` (${group.key})`, "")}
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  )
+              )}
             </div>
           </div>
-
-          {/* Location */}
-          <div className="flex items-center gap-2 mb-4 text-base text-gray-700">
-            <MapPin className="w-5 h-5 text-gray-500" />
-            {event.location}
-          </div>
-
-          {/* Description */}
-          <p className="text-gray-600 text-base mb-6">{event.description}</p>
-
-          {/* Audiences */}
-          <div className="mb-6">
-            <h3 className="text-sm font-semibold text-gray-700 mb-2">Audience</h3>
-
-            {/* Organizations */}
-            {event.audiences &&
-              event.audiences.includes("organization") && (
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">Organizations</p>
-                  <div className="flex flex-wrap gap-2">
-                    {event.audiences
-                      .split(",")
-                      .map(aud => aud.trim())
-                      .filter(aud => aud.includes("organization"))
-                      .map((aud, i) => (
-                        <span
-                          key={i}
-                          className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-sm"
-                        >
-                          {aud.replace(" (organization)", "")}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
-
-            {/* Year Levels */}
-            {event.audiences &&
-              event.audiences.includes("year_level") && (
-                <div className="mb-2">
-                  <p className="text-xs text-gray-500 mb-1">Year Levels</p>
-                  <div className="flex flex-wrap gap-2">
-                    {event.audiences
-                      .split(",")
-                      .map(aud => aud.trim())
-                      .filter(aud => aud.includes("year_level"))
-                      .map((aud, i) => (
-                        <span
-                          key={i}
-                          className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm"
-                        >
-                          {aud.replace(" (year_level)", "")}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
-
-            {/* Programs */}
-            {event.audiences &&
-              event.audiences.includes("program") && (
-                <div className="mb-2">
-                  <p className="text-xs text-gray-500 mb-1">Programs</p>
-                  <div className="flex flex-wrap gap-2">
-                    {event.audiences
-                      .split(",")
-                      .map(aud => aud.trim())
-                      .filter(aud => aud.includes("program"))
-                      .map((aud, i) => (
-                        <span
-                          key={i}
-                          className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm"
-                        >
-                          {aud.replace(" (program)", "")}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
-          </div>
-
 
           {/* Footer Info */}
-          <div className="flex items-center justify-between text-sm text-gray-500 border-t pt-4 mb-6">
+          <div className="bg-gray-50 px-6 py-4 border-t flex flex-wrap items-center justify-between text-xs text-gray-500">
             <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4" />
+              <Tag className="w-3 h-3" />
               {event.category} • {event.organization}
             </div>
-            <div className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              {event.created_by}
+            <div className="flex items-center gap-2 truncate max-w-[60%]">
+              <User className="w-3 h-3" />
+              <span className="truncate">{event.created_by}</span>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex justify-between mt-4">
+          {/* Actions */}
+          <div className="px-6 py-4 border-t flex justify-end">
             <button
-              onClick={() => setShowExcuseModal(true)} // ✅ opens excuse modal
-              className="px-6 py-3 rounded-xl bg-[#232443] text-white text-lg font-medium hover:bg-[#50507a] transition duration-200"
+              onClick={() => setShowExcuseModal(true)}
+              className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
             >
               Can’t attend?
             </button>
@@ -147,15 +112,15 @@ const EventModal = ({ event, onClose, setSnackbar }) => {
         </div>
       </div>
 
-        {/* Excuse Modal */}
-        {showExcuseModal && 
-            <ExcuseModal
-                onClose={() => setShowExcuseModal(false)}
-                eventId={event.id} // pass the event ID
-                organizationId={event.organization_id} // pass the organization ID
-                setSnackbar={setSnackbar} // pass the snackbar setter
-            />
-        }
+      {/* Excuse Modal */}
+      {showExcuseModal && (
+        <ExcuseModal
+          onClose={() => setShowExcuseModal(false)}
+          eventId={event.id}
+          organizationId={event.organization_id}
+          setSnackbar={setSnackbar}
+        />
+      )}
     </>
   );
 };

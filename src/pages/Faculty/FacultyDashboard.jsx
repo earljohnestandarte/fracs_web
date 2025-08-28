@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
 import { fetchExcusesByOrganization } from "../../api/excuseApi";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
+import { updateExcuseRequest } from "../../api/excuseApi";
 import EventModal from "../../components/Modal/EventModal";
 import EventCard from "../../components/Cards/EventCard";
 import Snackbar from "../../components/Snackbars/Snackbar";
@@ -12,6 +13,9 @@ function FacultyDashboard() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [ events, setEvents ] = useState([]);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
+
+  const user = JSON.parse(localStorage.getItem("user"));
+  const organizationId = user?.organization_id;
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -29,9 +33,7 @@ function FacultyDashboard() {
   }, []);
 
   useEffect(() => {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const organizationId = user?.organization_id;
-  
+      
       if (organizationId) {
         fetchEventsByOrganization(organizationId)
           .then((data) => {
@@ -42,6 +44,24 @@ function FacultyDashboard() {
           });
       }
     }, []);
+
+    const handleStatusUpdate = async (excuseId, newStatus) => {
+        try {
+          await updateExcuseRequest(excuseId, newStatus, user?.id);
+    
+          // Update local state immediately
+          setExcuses((prev) =>
+            prev.map((excuse) =>
+              excuse.id === excuseId ? { ...excuse, status: newStatus } : excuse
+            )
+          );
+    
+          setSnackbar({ visible: true, message: `Excuse ${newStatus}`, type: "success" });
+        } catch (err) {
+          console.error(err);
+          setSnackbar({ visible: true, message: `Failed to update excuse`, type: "error" });
+        }
+      };
 
   // Only show pending
   const pendingExcuses = excuses.filter((excuse) => excuse.status === "pending");
@@ -122,13 +142,13 @@ function FacultyDashboard() {
                     <td className="px-6 py-4 text-center space-x-2">
                       <button
                         className="px-3 py-1 text-sm font-medium text-white bg-green-500 hover:bg-green-600 rounded-lg shadow-sm transition-colors"
-                        onClick={() => alert(`Approved excuse ID: ${excuse.id}`)}
+                        onClick={() => handleStatusUpdate(excuse.id, "approved")}
                       >
                         Approve
                       </button>
                       <button
                         className="px-3 py-1 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm transition-colors"
-                        onClick={() => alert(`Rejected excuse ID: ${excuse.id}`)}
+                        onClick={() => handleStatusUpdate(excuse.id, "rejected")}
                       >
                         Reject
                       </button>
