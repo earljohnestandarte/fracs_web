@@ -81,4 +81,19 @@ body {
   animation: slide-in 0.3s ease-out;
 }
 
+/* Chrome, Safari, Edge, Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Firefox */
+.no-scrollbar {
+  scrollbar-width: none; /* hides scrollbar in Firefox */
+}
+
+/* Internet Explorer / old Edge */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
 

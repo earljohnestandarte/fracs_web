@@ -60,42 +60,52 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     if(role_id === 1) {
       return (
         <aside
-          ref={sidebar}
-          className={`absolute left-0 top-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-hidden bg-gray-800 duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+        ref={sidebar}
+        className={`absolute left-0 top-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-hidden
+            bg-gray-900/90 backdrop-blur-xl border-r border-white/10 shadow-xl
+            duration-300 ease-linear dark:bg-gray-900/90
+            lg:static lg:translate-x-0
+            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          {/* <!-- SIDEBAR HEADER --> */}
-          <div className="flex flex-col items-start gap-2 px-6 py-5.5 lg:py-6.5">
-            {/* Logo, Brand name and Button */}
-            <div className="flex flex-row justify-center items-center">
-                <div className="w-full flex justify-between items-center ">
-                    <img 
-                        src={Logo} alt="FRACS Logo"
-                        className="h-20 w-auto"
-                    />
-                    <span className="text-2xl font-semi-bold text-white text-center">FRACS</span>
+
+            {/* Sidebar Header */}
+          <div className="flex flex-col items-start gap-2 px-6 py-6">
+            <div className="flex flex-row justify-center items-center w-full">
+            {/* Logo + Brand */}
+            <div className="w-full flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                <img
+                    src={Logo}
+                    alt="FRACS Logo"
+                    className="h-14 w-auto drop-shadow-lg"
+                />
+                <span className="text-2xl font-bold text-white tracking-wide">
+                    FRACS
+                </span>
                 </div>
-                <button
-                    ref={trigger}
-                    onClick={() => setSidebarOpen(!sidebarOpen)}
-                    aria-controls="sidebar"
-                    aria-expanded={sidebarOpen}
-                    className="block rounded-sm border-2 border-gray-50 p-1.5 shadow-sm lg:hidden text-amber-50 ml-30   "
-                >
-                    <svg
-                        className="fill-current"
-                        width="20"
-                        height="18"
-                        viewBox="0 0 20 18"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path d="M19 8.175H2.98748L9.36248 1.6875C9.69998 1.35 9.69998 0.825 9.36248 0.4875C9.02498 0.15 8.49998 0.15 8.16248 0.4875L0.399976 8.3625C0.0624756 8.7 0.0624756 9.225 0.399976 9.5625L8.16248 17.4375C8.31248 17.5875 8.53748 17.7 8.76248 17.7C8.98748 17.7 9.17498 17.625 9.36248 17.475C9.69998 17.1375 9.69998 16.6125 9.36248 16.275L3.02498 9.8625H19C19.45 9.8625 19.825 9.4875 19.825 9.0375C19.825 8.55 19.45 8.175 19 8.175Z" />
-                    </svg>
-                </button>
             </div>
-          </div>
+
+            {/* Collapse Button (mobile) */}
+            <button
+                ref={trigger}
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                aria-controls="sidebar"
+                aria-expanded={sidebarOpen}
+                className="ml-4 rounded-lg border border-white/20 p-1.5 shadow-sm lg:hidden text-white hover:bg-white/10 transition-colors"
+            >
+                <svg
+                className="fill-current"
+                width="20"
+                height="18"
+                viewBox="0 0 20 18"
+                xmlns="http://www.w3.org/2000/svg"
+                >
+                <path d="M19 8.175H2.98748L9.36248 1.6875C9.69998 1.35 9.69998 0.825 9.36248 0.4875C9.02498 0.15 8.49998 0.15 8.16248 0.4875L0.399976 8.3625C0.0624756 8.7 0.0624756 9.225 0.399976 9.5625L8.16248 17.4375C8.31248 17.5875 8.53748 17.7 8.76248 17.7C8.98748 17.7 9.17498 17.625 9.36248 17.475C9.69998 17.1375 9.69998 16.6125 9.36248 16.275L3.02498 9.8625H19C19.45 9.8625 19.825 9.4875 19.825 9.0375C19.825 8.55 19.45 8.175 19 8.175Z" />
+                </svg>
+            </button>
+            </div>
+        </div>
+
 
           {/* <!-- SIDEBAR CONTENT --> */}
           <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
@@ -286,42 +296,50 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     if(role_id === 4){  
       return(
         <aside
-          ref={sidebar}
-          className={`absolute left-0 top-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-auto no-scrollbar bg-gray-900 duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+            ref={sidebar}
+            className={`absolute left-0 top-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-hidden
+                bg-gray-900/90 backdrop-blur-xl border-r border-white/10 shadow-xl
+                duration-300 ease-linear dark:bg-gray-900/90
+                lg:static lg:translate-x-0
+                ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
           {/* <!-- SIDEBAR HEADER --> */}
-          <div className="flex flex-col items-start gap-2 px-6 py-5.5 lg:py-6.5">
-            {/* Logo, Brand name and Button */}
-            <div className="flex flex-row justify-center items-center">
-                <div className="w-full flex justify-between items-center ">
-                    <img 
-                        src={Logo} alt="FRACS Logo"
-                        className="h-15 w-auto"
-                    />
-                    <span className="text-2xl font-semi-bold text-white text-center">FRACS</span>
+          <div className="flex flex-col items-start gap-2 px-6 py-6">
+            <div className="flex flex-row justify-center items-center w-full">
+            {/* Logo + Brand */}
+            <div className="w-full flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                <img
+                    src={Logo}
+                    alt="FRACS Logo"
+                    className="h-14 w-auto drop-shadow-lg"
+                />
+                <span className="text-2xl font-bold text-white tracking-wide">
+                    FRACS
+                </span>
                 </div>
-                <button
-                    ref={trigger}
-                    onClick={() => setSidebarOpen(!sidebarOpen)}
-                    aria-controls="sidebar"
-                    aria-expanded={sidebarOpen}
-                    className="block rounded-sm border-2 border-gray-50 p-1.5 shadow-sm lg:hidden text-amber-50 ml-30   "
-                >
-                    <svg
-                        className="fill-current"
-                        width="20"
-                        height="18"
-                        viewBox="0 0 20 18"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path d="M19 8.175H2.98748L9.36248 1.6875C9.69998 1.35 9.69998 0.825 9.36248 0.4875C9.02498 0.15 8.49998 0.15 8.16248 0.4875L0.399976 8.3625C0.0624756 8.7 0.0624756 9.225 0.399976 9.5625L8.16248 17.4375C8.31248 17.5875 8.53748 17.7 8.76248 17.7C8.98748 17.7 9.17498 17.625 9.36248 17.475C9.69998 17.1375 9.69998 16.6125 9.36248 16.275L3.02498 9.8625H19C19.45 9.8625 19.825 9.4875 19.825 9.0375C19.825 8.55 19.45 8.175 19 8.175Z" />
-                    </svg>
-                </button>
             </div>
-          </div>
+
+            {/* Collapse Button (mobile) */}
+            <button
+                ref={trigger}
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                aria-controls="sidebar"
+                aria-expanded={sidebarOpen}
+                className="ml-4 rounded-lg border border-white/20 p-1.5 shadow-sm lg:hidden text-white hover:bg-white/10 transition-colors"
+            >
+                <svg
+                className="fill-current"
+                width="20"
+                height="18"
+                viewBox="0 0 20 18"
+                xmlns="http://www.w3.org/2000/svg"
+                >
+                <path d="M19 8.175H2.98748L9.36248 1.6875C9.69998 1.35 9.69998 0.825 9.36248 0.4875C9.02498 0.15 8.49998 0.15 8.16248 0.4875L0.399976 8.3625C0.0624756 8.7 0.0624756 9.225 0.399976 9.5625L8.16248 17.4375C8.31248 17.5875 8.53748 17.7 8.76248 17.7C8.98748 17.7 9.17498 17.625 9.36248 17.475C9.69998 17.1375 9.69998 16.6125 9.36248 16.275L3.02498 9.8625H19C19.45 9.8625 19.825 9.4875 19.825 9.0375C19.825 8.55 19.45 8.175 19 8.175Z" />
+                </svg>
+            </button>
+            </div>
+        </div>
 
           {/* <!-- SIDEBAR CONTENT --> */}
           <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">

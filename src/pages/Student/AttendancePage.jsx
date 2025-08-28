@@ -2,6 +2,44 @@ import React, { useState, useEffect } from "react";
 import { fetchAttendanceByStudentId } from "../../api/attendanceApi";
 import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
 
+/* -------------------- Vertical Discrete Graph -------------------- */
+function VerticalDiscreteGraph({ items = [], highlightLast = true }) {
+  const colors = {
+    Present: "bg-green-500",
+    Absent: "bg-red-500",
+    Late: "bg-yellow-400",
+    Pending: "bg-gray-300",
+  };
+
+  return (
+    <div className="relative h-full">
+      {/* Center spine */}
+      <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-200" />
+      {/* Dots */}
+      <div className="flex flex-col items-center justify-between h-full py-4">
+        {items.map((it, idx) => (
+          <div key={idx} className="flex flex-col items-center w-full">
+            <div
+              className={[
+                "relative z-10 rounded-full ring-4 ring-white shadow",
+                highlightLast && idx === items.length - 1
+                  ? "w-3.5 h-3.5"
+                  : "w-3 h-3",
+                colors[it.status] || colors.Pending,
+              ].join(" ")}
+              title={`${it.label} • ${it.status}`}
+            />
+            {idx < items.length - 1 && (
+              <div className="flex-1 w-[2px] bg-gray-200" />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------- Main Component ------------------------- */
 function AttendancePage() {
   const [attendances, setAttendances] = useState(null);
 
@@ -20,33 +58,64 @@ function AttendancePage() {
   if (!attendances)
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+        <div className="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full"></div>
       </div>
     );
 
   const today = new Date();
+  const formatDate = (dateStr) =>
+    new Date(dateStr).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+  const eventsSorted = [...attendances.events].sort(
+    (a, b) => new Date(a.start_date) - new Date(b.start_date)
+  );
+
+  const toStatus = (event) => {
+    const eventEnd = new Date(event.end_date);
+    if (eventEnd < today && !event.attendance_id) return "Absent";
+    return event.status_name || "Pending";
+  };
+
+  const graphItems = eventsSorted.map((e) => ({
+    status: toStatus(e),
+    label: formatDate(e.start_date),
+  }));
+
+  const statusClasses = {
+    Present: "bg-green-100 text-green-700",
+    Absent: "bg-red-100 text-red-700",
+    Late: "bg-yellow-100 text-yellow-700",
+    Pending: "bg-blue-100 text-blue-700",
+  };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      {/* Breadcrumb */}
-      <Breadcrumb pageName={"Attendance Log"} />
+    <div className="p-6 max-w-6xl mx-auto">
+      <Breadcrumb pageName="Attendance History" />
 
-      {/* Title */}
-      <h1 className="text-3xl font-bold mb-6 text-gray-900 tracking-tight">
-        Attendance Log
-      </h1>
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+          Attendance History
+        </h1>
+        <p className="text-gray-500 text-sm">
+          Visual transaction-style attendance records with a discrete graph.
+        </p>
+      </header>
 
       {/* Legend */}
-      <div className="mb-8 bg-white/60 backdrop-blur-md border border-gray-200 rounded-2xl p-6 shadow-md">
-        <h2 className="text-lg font-semibold mb-4 text-gray-700">Legend</h2>
-        <ul className="flex flex-wrap gap-4">
+      <div className="mb-8 bg-white/60 backdrop-blur-md border border-gray-200 rounded-2xl p-6 shadow">
+        <h2 className="text-lg font-semibold mb-4 text-gray-800">Legend</h2>
+        <ul className="flex flex-wrap gap-3">
           {attendances.legends.map((l) => (
             <li
               key={l.id}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-gray-50 to-white shadow-sm border"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white shadow-sm border"
             >
               <span
-                className={`w-4 h-4 rounded-full shadow ${
+                className={`w-3.5 h-3.5 rounded-full shadow ${
                   l.name === "Present"
                     ? "bg-green-500"
                     : l.name === "Absent"
@@ -56,69 +125,63 @@ function AttendancePage() {
                     : "bg-blue-500"
                 }`}
               />
-              <span className="text-gray-700 text-sm font-medium">{l.name}</span>
+              <span className="text-gray-700 text-sm font-medium">
+                {l.name}
+              </span>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* Timeline */}
-      <div className="relative border-l-2 border-gray-200 ml-2">
-        {attendances.events.map((event) => {
-          const eventEnd = new Date(event.end_date);
-          let statusName = event.status_name;
-          let statusValue = event.status_value;
+      {/* New Layout */}
+      <div className="grid grid-cols-[84px_1fr] gap-6 items-stretch">
+        {/* Graph */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow p-3">
+          <div className="h-[560px] md:h-[640px]">
+            <VerticalDiscreteGraph items={graphItems} />
+          </div>
+        </div>
 
-          if (eventEnd < today && !event.attendance_id) {
-            statusName = "Absent";
-            statusValue = "A";
-          }
-
-          return (
-            <div key={event.event_id} className="mb-10 ml-6 relative group">
-              {/* Circle marker */}
-              <span
-                className={`absolute -left-4 flex items-center justify-center w-8 h-8 rounded-full ring-4 ring-white shadow-md transition
-                  ${
-                    statusName === "Present"
-                      ? "bg-green-500"
-                      : statusName === "Absent"
-                      ? "bg-red-500"
-                      : "bg-blue-500"
-                  }
-                `}
-              />
-
-              {/* Card */}
-              <div className="p-5 bg-white rounded-2xl shadow-md border border-gray-100 transition hover:shadow-lg hover:-translate-y-0.5">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">
+        {/* Transaction feed */}
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          {eventsSorted.map((event, idx) => {
+            const statusName = toStatus(event);
+            return (
+              <div
+                key={event.event_id}
+                className={`flex items-center justify-between px-6 py-4 ${
+                  idx !== eventsSorted.length - 1
+                    ? "border-b border-gray-100"
+                    : ""
+                } hover:bg-gray-50 transition`}
+              >
+                {/* Left: Date + Title */}
+                <div className="flex flex-col">
+                  <span className="text-sm text-gray-500">
+                    {formatDate(event.start_date)}
+                  </span>
+                  <span className="font-medium text-gray-900">
                     {event.title}
-                  </h3>
-                  <span
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium tracking-wide
-                      ${
-                        statusName === "Present"
-                          ? "bg-green-100 text-green-700"
-                          : statusName === "Absent"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-blue-100 text-blue-700"
-                      }`}
-                  >
-                    {statusName || "Pending"}
                   </span>
                 </div>
 
-                <p className="text-sm text-gray-500">
-                  {event.start_date} → {event.end_date}
-                </p>
-                <p className="text-sm text-gray-600 mt-2 flex items-center gap-1">
-                  <span className="text-lg">📍</span> {event.location}
-                </p>
+                {/* Middle: Location */}
+                <div className="hidden md:block text-sm text-gray-500">
+                  📍 {event.location}
+                </div>
+
+                {/* Status */}
+                <span
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+                    statusClasses[statusName] || statusClasses.Pending
+                  }`}
+                >
+                  {statusName}
+                </span>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

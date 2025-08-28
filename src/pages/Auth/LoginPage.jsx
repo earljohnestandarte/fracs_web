@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { loginUser } from "../../api/authAPI";
 import { useNavigate } from "react-router-dom";
-import Logo from "../../assets/images/fracs_logo.png"; // Adjust the path to your logo image
+import Logo from "../../assets/images/fracs_logo.png";
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -33,26 +33,30 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#792121] to-[#a730a1] p-6 border">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-10 relative border-2 border-[#B22543]">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] relative overflow-hidden">
+      {/* Animated background shapes */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-pink-300/20 rounded-full mix-blend-multiply blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-0 -right-40 w-96 h-96 bg-purple-400/20 rounded-full mix-blend-multiply blur-3xl animate-pulse delay-100"></div>
+
+      {/* Login Card */}
+      <div className="relative z-10 bg-white border border-white/20 rounded-3xl shadow-2xl max-w-md w-full p-10">
         {/* Logo */}
-        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 ">
-          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-lg border-2 border-[#B22543]">
-            <img src={Logo} alt="Fracs Logo" className="w-20 h-20" />
-          </div>
+        <div className="mx-auto w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-xl ring-4 ring-white/30 mb-6 -mt-20">
+          <img src={Logo} alt="Fracs Logo" className="w-20 h-20 object-contain" />
         </div>
 
-        <h2 className="text-3xl font-bold mb-6 mt-16 text-center text-gray-800">
+        <h2 className="text-3xl font-extrabold text-center text-gray-900 tracking-tight mb-2">
           Welcome Back
         </h2>
+        <p className="text-center text-gray-500 mb-8">Log in to continue to Fracs Web</p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <input
             type="email"
-            placeholder="Email"
+            placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:outline-none"
+            className="w-full p-3 rounded-xl border border-gray-200 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-gray-400"
             required
           />
           <input
@@ -60,19 +64,19 @@ export const LoginPage = () => {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:outline-none"
+            className="w-full p-3 rounded-xl border border-gray-200 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-gray-400"
             required
           />
           <button
             type="submit"
-            className="w-full bg-[#B22543] text-white p-3 rounded-lg font-semibold hover:bg-maroon-700 transition"
+            className="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#B22543] to-[#a730a1] shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
           >
             Login
           </button>
         </form>
 
         <p className="mt-6 text-center text-gray-500">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <a href="/register" className="text-[#B22543] font-semibold hover:underline">
             Sign up
           </a>
