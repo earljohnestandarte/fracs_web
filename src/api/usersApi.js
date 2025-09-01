@@ -11,6 +11,15 @@ export const fetchUsersByOrganization = async(organizationId) => {
     }
 };
 
+export const fetchUserLimitOrganization = async(userId, organizationId) => {
+  try{
+    const response = await axios.get(`${API_BASE_URL}/users/${userId}/organization/${organizationId}`)
+    return response.data;
+  } catch(error){
+    console.log("Error fetching user in this organization: "+organizationId, error)
+  }
+}
+
 export const fetchRoles = async () => {
   try {
     const res = await axios.get(`${API_BASE_URL}/roles`);
@@ -45,5 +54,6 @@ export const updateUserRole = async (userId, roleId) => {
     throw error;
   }
 };
+
 
 

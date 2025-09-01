@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Calendar, MapPin, Clock, Tag, User, X } from "lucide-react";
 import ExcuseModal from "./ExcuseModal";
+import ScannerModal from "./ScannerModal";
 
 const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
   const [showExcuseModal, setShowExcuseModal] = useState(false);
@@ -139,7 +140,14 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
       )}
 
       {/* Scanner */}
-      
+      {showScanner && (
+        <ScannerModal
+          onClose={() => setShowScanner(false)}
+          eventId={event.id}
+          organizationId={event.organization_id}
+          setSnackbar={setSnackbar}
+        />
+      )}
     </>
   );
 };
