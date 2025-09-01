@@ -18,7 +18,7 @@ export default function LandingPage() {
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#792121] to-[#a730a1]">
-            Welcome to the new Fracs Web
+            Welcome to the new FRACS Web
           </h1>
           <p className="mt-6 text-lg sm:text-xl max-w-2xl mx-auto text-gray-600">
             Faster. Sleeker. Smarter. Manage attendance and clearance in one place, beautifully.

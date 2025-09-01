@@ -54,10 +54,67 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   // Get user details from localStorage
   const user = JSON.parse(localStorage.getItem('user'));
   const role_id = parseInt(user.role_id);
+  const renderEventsSidebarItem = (role_id) => {
+    if(role_id === 2 ){
+        return(
+            <>
+                {/* Events */}
+                <SidebarLinkGroup
+                    activeCondition={
+                    pathname === '/' || pathname.includes('dashboard')
+                    }
+                >
+                    {(handleClick, open) => (
+                        <>
+                            <NavLink
+                            to="#"
+                            className={`group relative flex items-center gap-2.5 rounded-sm px-4 py-2 font-medium text-amber-50 duration-300 ease-in-out hover:bg-gray-600  dark:hover:bg-meta-4 ${
+                                (pathname === '/' || pathname.includes('dashboard')) &&
+                                'bg-graydark dark:bg-meta-4'
+                            }`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                sidebarExpanded
+                                ? handleClick()
+                                : setSidebarExpanded(true);
+                            }}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-6">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672Zm-7.518-.267A8.25 8.25 0 1 1 20.25 10.5M8.288 14.212A5.25 5.25 0 1 1 17.25 10.5" />
+                                </svg>
+                                <span>Event Management</span>
+                            </NavLink>
+
+                            {/* Dropdown Menu */}
+                            <div className={`${!open && 'hidden'} translate transform overflow-hidden`}>
+                            <ul className="mt-4 mb-5.5 flex flex-col gap-2.5 pl-6">
+                                <li>
+                                    <NavLink
+                                        to="/student/events"
+                                        className={({ isActive }) =>
+                                        'group relative flex items-center gap-2.5 rounded-md px-4 font-medium text-gray-400 duration-300 ease-in-out hover:text-white ' +
+                                        (isActive ? '!text-white' : '')
+                                        }
+                                    >
+                                        {/* Events icon */}
+                                        <svg className="w-5 h-5 mr-2 text-gray-400 group-hover:text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                                        Events
+                                    </NavLink>
+                                </li>
+                                
+                            </ul>
+                            </div>
+                        </>
+                    )}
+                </SidebarLinkGroup>
+            </>
+        )
+    }
+  }
 
   const renderSidebar = (role_id) =>{
 
-    if(role_id === 1) {
+    if(role_id === 1 || role_id === 2) {
       return (
         <aside
         ref={sidebar}
@@ -174,13 +231,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                     Events
                                 </NavLink>
                                 </li>
-                                <li>
-                                </li>
                             </ul>
                             </div>
                         </>
                         )}
                     </SidebarLinkGroup>
+                    {renderEventsSidebarItem(role_id)}
                     {/* Attendance */}
                     <SidebarLinkGroup
                         activeCondition={
@@ -285,6 +341,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                             </>
                         )}
                     </SidebarLinkGroup>
+                    
                 </ul>
               </div>
             </nav>

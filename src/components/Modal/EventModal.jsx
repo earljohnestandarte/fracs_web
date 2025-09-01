@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Calendar, MapPin, Clock, Tag, User, X } from "lucide-react";
 import ExcuseModal from "./ExcuseModal";
 
-const EventModal = ({ event, onClose, setSnackbar }) => {
+const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
   const [showExcuseModal, setShowExcuseModal] = useState(false);
+  const [showScanner, setShowScanner] = useState(false)
   if (!event) return null;
 
   const audienceGroups = [
@@ -102,12 +103,27 @@ const EventModal = ({ event, onClose, setSnackbar }) => {
 
           {/* Actions */}
           <div className="px-6 py-4 border-t flex justify-end">
-            <button
-              onClick={() => setShowExcuseModal(true)}
-              className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
-            >
-              Can’t attend?
-            </button>
+            {roleId === 2 ? (
+              <>
+                <button
+                  onClick={() => setShowScanner(true)}
+                  className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                >
+                  Start Attendance
+                </button>
+              </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setShowExcuseModal(true)}
+                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                  >
+                    Can’t attend?
+                  </button>
+                </>
+              )
+            }
+            
           </div>
         </div>
       </div>
@@ -121,6 +137,9 @@ const EventModal = ({ event, onClose, setSnackbar }) => {
           setSnackbar={setSnackbar}
         />
       )}
+
+      {/* Scanner */}
+      
     </>
   );
 };

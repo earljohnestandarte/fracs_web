@@ -4,9 +4,10 @@ import {
   fetchImportances,
   fetchAudiences,
   createEvent,
+  updateEvent
 } from "../../api/eventsAPI";
 
-function EventForm({ onClose, onSuccess }) {
+function EventForm({ onClose, onSuccess, initialData = null, mode = "create" }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     title: "",
@@ -19,6 +20,7 @@ function EventForm({ onClose, onSuccess }) {
     category_id: "",
     importance_id: "",
     audience: [],
+    ...(initialData || {}), 
   });
 
   const [categories, setCategories] = useState([]);
@@ -67,7 +69,6 @@ function EventForm({ onClose, onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const eventData = {
@@ -76,15 +77,21 @@ function EventForm({ onClose, onSuccess }) {
         organization_id: user.organization_id,
       };
 
-      const response = await createEvent(eventData);
-      if (response.status === "success") {
-        onSuccess(true, "🎉 Event created successfully!");
+      let response;
+      if (mode === "update") {
+        response = await updateEvent(eventData); // 👈 call PUT
       } else {
-        onSuccess(false, response.message || "Failed to create event");
+        response = await createEvent(eventData); // 👈 call POST
+      }
+
+      if (response.status === "success") {
+        onSuccess(true, mode === "update" ? "✅ Event updated successfully!" : "🎉 Event created successfully!");
+      } else {
+        onSuccess(false, response.message || `Failed to ${mode} event`);
       }
     } catch (error) {
-      console.error("Failed to create event", error);
-      onSuccess(false, "Something went wrong while creating event");
+      console.error(`Failed to ${mode} event`, error);
+      onSuccess(false, `Something went wrong while trying to ${mode} event`);
     }
   };
 
@@ -316,38 +323,23 @@ function EventForm({ onClose, onSuccess }) {
       {/* Navigation */}
       <div className="flex justify-between pt-6 border-t">
         {step > 1 && (
-          <button
-            type="button"
-            onClick={() => setStep(step - 1)}
-            className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
-          >
+          <button type="button" onClick={() => setStep(step - 1)} className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">
             Back
           </button>
         )}
         {step < 4 ? (
-          <button
-            type="button"
-            onClick={() => setStep(step + 1)}
-            disabled={!canProceed}
+          <button type="button" onClick={() => setStep(step + 1)} disabled={!canProceed}
             className={`ml-auto px-4 py-2 rounded-lg text-white ${
-              canProceed
-                ? "bg-indigo-600 hover:bg-indigo-700"
-                : "bg-gray-300 cursor-not-allowed"
-            }`}
-          >
+              canProceed ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gray-300 cursor-not-allowed"
+            }`}>
             Next
           </button>
         ) : (
-          <button
-            type="submit"
-            disabled={!canProceed}
+          <button type="submit" disabled={!canProceed}
             className={`ml-auto px-4 py-2 rounded-lg text-white ${
-              canProceed
-                ? "bg-green-600 hover:bg-green-700"
-                : "bg-gray-300 cursor-not-allowed"
-            }`}
-          >
-            Create Event
+              canProceed ? "bg-green-600 hover:bg-green-700" : "bg-gray-300 cursor-not-allowed"
+            }`}>
+            {mode === "update" ? "Update Event" : "Create Event"}
           </button>
         )}
       </div>

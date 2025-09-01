@@ -25,7 +25,7 @@ const formatTimeRange = (start, end) => {
   }`;
 };
 
-function EventsTable({ setSnackbar }) {
+function EventsTable({ setSnackbar, onEdit, refreshKey }) { // ✅ accept onEdit
   const [events, setEvents] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -39,7 +39,7 @@ function EventsTable({ setSnackbar }) {
         .then(data => setEvents(data))
         .catch(err => console.error("Error fetching events:", err));
     }
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div>
@@ -60,8 +60,8 @@ function EventsTable({ setSnackbar }) {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {events.length > 0 ? (
-                events.map((event, idx) => (
-                  <tr key={event.id} className={`hover:bg-gray-50 transition`}>
+                events.map((event) => (
+                  <tr key={event.id} className="hover:bg-gray-50 transition">
                     <td className="px-6 py-4">
                       <div className="font-medium text-gray-900">{event.title}</div>
                       <div className="text-gray-500 text-xs truncate max-w-xs">{event.description}</div>
@@ -86,12 +86,21 @@ function EventsTable({ setSnackbar }) {
                         <div
                           className="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50 animate-fadeIn"
                         >
-                          <button className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm">
+                          {/* ✅ Edit button triggers parent handler */}
+                          <button
+                            onClick={() => {
+                              onEdit?.(event); // call parent onEdit
+                              setOpenMenuId(null);
+                            }}
+                            className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm"
+                          >
                             <Edit size={16} /> Edit
                           </button>
+
                           <button className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm text-red-600">
                             <Trash2 size={16} /> Delete
                           </button>
+
                           <button
                             onClick={() => {
                               setSelectedEvent(event);
@@ -107,7 +116,7 @@ function EventsTable({ setSnackbar }) {
                   </tr>
                 ))
               ) : (
-                                <tr>
+                <tr>
                   <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
                     <div className="flex flex-col items-center space-y-3">
                       <svg

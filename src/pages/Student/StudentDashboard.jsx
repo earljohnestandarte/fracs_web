@@ -11,6 +11,8 @@ function StudentDashboard() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
 
+  const user = JSON.parse(localStorage.getItem("user"));
+
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
     const organizationId = user?.organization_id;
@@ -68,6 +70,7 @@ function StudentDashboard() {
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           setSnackbar={setSnackbar}
+          roleId={parseInt(user?.role_id)}
         />
       )}
       {snackbar.visible && (

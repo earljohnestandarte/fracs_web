@@ -192,6 +192,7 @@ function FacultyDashboard() {
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           setSnackbar={setSnackbar}
+          roleId={user?.role_id}
         />
       )}
       {snackbar.visible && (

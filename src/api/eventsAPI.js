@@ -64,4 +64,27 @@ export const createEvent = async (eventData) => {
   }
 };
 
+export const updateEvent = async (newEventData) => {
+  if (!newEventData?.id) {
+    throw new Error("Event ID is required for updating an event.");
+  }
+
+  try {
+    const response = await axios.put(
+      `${API_BASE_URL}/events/${newEventData.id}`,
+      newEventData,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating event:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+
 
