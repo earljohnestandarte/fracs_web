@@ -1,12 +1,79 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Search } from "lucide-react";
-import BarcodeScanner from "react-qr-barcode-scanner";
+import { Html5QrcodeScanner } from "html5-qrcode";
+import { fetchUserLimitOrganization } from "../../api/usersApi";
 
-const ScannerModal = ({ onClose, eventId, organizationID, setSnackbar, defaultTab = "scanner" }) => {
-  const [activeTab, setActiveTab] = useState(defaultTab); // "scanner" | "search"
+const ScannerModal = ({
+  onClose,
+  eventId,
+  organizationId,
+  setSnackbar,
+  defaultTab = "scanner",
+}) => {
+  const [activeTab, setActiveTab] = useState(defaultTab);
   const [scannedData, setScannedData] = useState("");
   const [errorMsg, setErrorMsg] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [userResult, setUserResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // 🔹 Fetch function
+  const fetchUser = async (userId) => {
+    try {
+      setLoading(true);
+      const res = await fetchUserLimitOrganization(userId, organizationId);
+      setUserResult(res.data);
+      setSnackbar({
+        visible: true,
+        message: "User retrieved successfully!",
+        type: "success",
+      });
+    } catch (error) {
+      setUserResult(null);
+      setSnackbar({
+        visible: true,
+        message: "User not found in this organization.",
+        type: "error",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 🔹 Initialize QR Scanner
+  useEffect(() => {
+    if (activeTab !== "scanner") return;
+
+    const scanner = new Html5QrcodeScanner(
+      "qr-reader",
+      { fps: 10, qrbox: { width: 300, height: 300 } },
+      false
+    );
+
+    scanner.render(
+      (decodedText) => {
+        if (decodedText !== scannedData) {
+          setScannedData(decodedText);
+          fetchUser(decodedText);
+          setSnackbar({
+            visible: true,
+            message: "Code scanned successfully!",
+            type: "success",
+          });
+        }
+      },
+      (error) => {
+        // ignore "NotFoundException" and similar
+        console.warn("Scanning error:", error);
+      }
+    );
+
+    return () => {
+      scanner.clear().catch((err) =>
+        console.error("Failed to clear scanner:", err)
+      );
+    };
+  }, [activeTab, scannedData]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -20,9 +87,7 @@ const ScannerModal = ({ onClose, eventId, organizationID, setSnackbar, defaultTa
         </button>
 
         {/* Title */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">
-          Find User
-        </h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">Find User</h2>
 
         {/* Tabs */}
         <div className="flex border-b mb-6">
@@ -52,43 +117,10 @@ const ScannerModal = ({ onClose, eventId, organizationID, setSnackbar, defaultTa
         {activeTab === "scanner" && (
           <>
             <div className="flex justify-center mb-4">
-              <BarcodeScanner
-                width={400}
-                height={300}
-                delay={300}
-                facingMode="environment"
-                torch={false}
-                stopStream={false}
-                onUpdate={(err, result) => {
-                  if (result) {
-                    setScannedData(result.text);
-                    setSnackbar({
-                      visible: true,
-                      message: "Code scanned successfully!",
-                      type: "success",
-                    });
-                  } else if (err) {
-                    setErrorMsg("Scanning error. Try again.");
-                    setSnackbar({
-                      visible: true,
-                      message: "Scanning error.",
-                      type: "error",
-                    });
-                  }
-                }}
-                onError={(error) => {
-                  console.error("Camera error:", error);
-                  setErrorMsg("Camera access denied");
-                  setSnackbar({
-                    visible: true,
-                    message: "Camera access denied",
-                    type: "error",
-                  });
-                }}
-              />
+              {/* 👇 this div will host the camera */}
+              <div id="qr-reader" style={{ width: "400px" }}></div>
             </div>
 
-            {/* Display Data */}
             <div className="mb-4">
               <label className="block text-gray-700 mb-1">Scanned Data</label>
               <input
@@ -103,35 +135,43 @@ const ScannerModal = ({ onClose, eventId, organizationID, setSnackbar, defaultTa
 
         {/* Search Tab */}
         {activeTab === "search" && (
-          <>
-            <div className="mb-4">
-              <label className="block text-gray-700 mb-1">Search User</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Enter user ID or name"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded-lg p-2"
-                />
-                <button
-                  onClick={() => {
-                    if (searchQuery.trim()) {
-                      setSnackbar({
-                        visible: true,
-                        message: `Searching for "${searchQuery}"...`,
-                        type: "info",
-                      });
-                    }
-                  }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
-                >
-                  <Search className="w-4 h-4" />
-                  Search
-                </button>
-              </div>
+          <div className="mb-4">
+            <label className="block text-gray-700 mb-1">Search User</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Enter user ID"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg p-2"
+              />
+              <button
+                onClick={() => {
+                  if (searchQuery.trim()) {
+                    fetchUser(searchQuery.trim());
+                  }
+                }}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                disabled={loading}
+              >
+                <Search className="w-4 h-4" />
+                {loading ? "Searching..." : "Search"}
+              </button>
             </div>
-          </>
+          </div>
+        )}
+
+        {/* User Result */}
+        {userResult && (
+          <div className="p-4 border rounded-lg bg-gray-50 mt-4">
+            <h3 className="font-semibold text-gray-800 mb-2">User Details</h3>
+            <p><span className="font-medium">ID:</span> {userResult.id}</p>
+            <p><span className="font-medium">Email:</span> {userResult.email}</p>
+            <p><span className="font-medium">Program:</span> {userResult.program}</p>
+            <p><span className="font-medium">Year:</span> {userResult.year_level}</p>
+            <p><span className="font-medium">Role:</span> {userResult.role}</p>
+            <p><span className="font-medium">Organization:</span> {userResult.organization_name}</p>
+          </div>
         )}
 
         {/* Action Buttons */}

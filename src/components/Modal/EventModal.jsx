@@ -7,6 +7,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
   const [showExcuseModal, setShowExcuseModal] = useState(false);
   const [showScanner, setShowScanner] = useState(false)
   if (!event) return null;
+  console.log(event)
 
   const audienceGroups = [
     { key: "organization", label: "Organizations", color: "bg-purple-100 text-purple-700" },
@@ -147,7 +148,8 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
           organizationId={event.organization_id}
           setSnackbar={setSnackbar}
         />
-      )}
+        
+      ) }
     </>
   );
 };
