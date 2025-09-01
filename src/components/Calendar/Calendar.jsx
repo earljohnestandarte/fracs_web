@@ -74,42 +74,37 @@ const Calendar = () => {
   const renderMonthView = () => (
     <div className="rounded-lg overflow-hidden border border-gray-200">
       {/* Weekdays */}
-      <div className="grid grid-cols-7 bg-gray-50">
-        {weekDays.map((day) => (
-          <div key={day} className="p-2 text-center text-sm font-medium text-gray-600">
-            {day}
-          </div>
+      <div className="grid grid-cols-7 bg-gray-50 text-xs sm:text-sm">
+        {weekDays.map(day => (
+          <div key={day} className="p-2 text-center font-medium text-gray-600">{day}</div>
         ))}
       </div>
+
       {/* Days */}
       <div className="grid grid-cols-7 border-t border-gray-200">
         {daysArray.map(({ date, currentMonth }, idx) => {
           const isToday = date.toDateString() === today.toDateString();
-          const dayEvents = events.filter(
-            (ev) => new Date(ev.start_date).toDateString() === date.toDateString()
-          );
+          const dayEvents = events.filter(ev => new Date(ev.start_date).toDateString() === date.toDateString());
           return (
             <div
               key={idx}
-              className={`relative min-h-[100px] p-1 border border-gray-100 hover:bg-gray-50 transition
+              className={`relative min-h-[80px] sm:min-h-[100px] p-1 border border-gray-100 hover:bg-gray-50 transition
                 ${currentMonth ? "bg-white" : "bg-gray-50 text-gray-400"}
                 ${isToday ? "ring-2 ring-indigo-500" : ""}`}
             >
-              {/* Day number */}
               <div className="absolute top-1 right-1 text-xs font-semibold">{date.getDate()}</div>
-              {/* Event pills */}
               <div className="mt-5 space-y-0.5 overflow-hidden">
-                {dayEvents.slice(0, 2).map((ev) => (
+                {dayEvents.slice(0, 2).map(ev => (
                   <div
                     key={ev.id}
-                    className={`truncate px-2 py-0.5 rounded text-xs font-medium ${eventColor(ev.importance)}`}
+                    className={`truncate px-2 py-0.5 rounded text-[10px] sm:text-xs font-medium ${eventColor(ev.importance)}`}
                     title={ev.title}
                   >
                     {ev.title}
                   </div>
                 ))}
                 {dayEvents.length > 2 && (
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[8px] sm:text-[10px] text-gray-500">
                     +{dayEvents.length - 2} more
                   </span>
                 )}
@@ -292,38 +287,39 @@ const Calendar = () => {
     );
   };
 
+  const renderNav = () => (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gray-50 p-2 rounded-lg mb-4 shadow-sm">
+      <div className="flex items-center gap-2 flex-wrap">
+        <button onClick={prevMonth} className="p-1 hover:bg-gray-200 rounded w-5.5">‹</button>
+        <button onClick={nextMonth} className="p-1 hover:bg-gray-200 rounded w-5.5">›</button>
+        <h2 className="text-sm sm:text-lg font-semibold">{monthName} {year}</h2>
+        <button onClick={resetToday} className="text-xs sm:text-sm px-2 py-1 rounded bg-white border hover:bg-gray-100">Today</button>
+      </div>
+      <div className="flex gap-1 flex-wrap">
+        {["day", "week", "month"].map(mode => (
+          <button
+            key={mode}
+            onClick={() => setView(mode)}
+            className={`px-3 py-1 rounded text-xs sm:text-sm capitalize ${
+              view === mode
+                ? "bg-indigo-600 text-white"
+                : "bg-white border text-gray-700 hover:bg-gray-100"
+            }`}
+          >
+            {mode}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Breadcrumb pageName="Calendar" />
       <section className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           {/* Nav bar */}
-          <div className="flex items-center justify-between bg-gray-50 p-2 rounded-lg mb-4 shadow-sm">
-            <div className="flex items-center gap-2">
-              <button onClick={prevMonth} className="p-1 w-2.5 hover:bg-gray-200 rounded">‹</button>
-              <button onClick={nextMonth} className="p-1 hover:bg-gray-200 rounded">›</button>
-              <h2 className="text-lg font-semibold">{monthName} {year}</h2>
-              <button onClick={resetToday} className="ml-2 text-sm px-2 py-1 rounded bg-white border hover:bg-gray-100">
-                Today
-              </button>
-            </div>
-            <div className="flex gap-1">
-              {["day","week", "month"].map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setView(mode)}
-                  className={`px-3 py-1 rounded text-sm capitalize ${
-                    view === mode
-                      ? "bg-indigo-600 text-white"
-                      : "bg-white border text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-          </div>
-
+          {renderNav()}
           {/* View rendering */}
           {view === "month" && renderMonthView()}
           {view === "week" && renderWeekView()}

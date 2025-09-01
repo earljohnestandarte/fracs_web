@@ -20,6 +20,21 @@ export const fetchUserLimitOrganization = async(userId, organizationId) => {
   }
 }
 
+export const searchUsersInOrganization = async (query, organizationId) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/users/search`, {
+      params: { query, organizationId },
+    });
+    return response.data;
+  } catch (error) {
+    console.error(
+      `Error searching users in organization ${organizationId} with query "${query}":`,
+      error
+    );
+    throw error; 
+  }
+};
+
 export const fetchRoles = async () => {
   try {
     const res = await axios.get(`${API_BASE_URL}/roles`);
@@ -54,6 +69,22 @@ export const updateUserRole = async (userId, roleId) => {
     throw error;
   }
 };
+
+export const markUserAttendance = async (userId, eventId, recordedBy) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/attendances`, {
+      userId,
+      eventId,
+      recordedBy
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error marking attendance:", error);
+    throw error;
+  }
+};
+
+
 
 
 
