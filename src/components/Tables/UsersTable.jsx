@@ -120,7 +120,7 @@ function UsersTable() {
         <table className="min-w-full text-sm">
           <thead className="bg-gray-100 text-gray-700 text-xs uppercase sticky top-0 z-10">
             <tr>
-              {["ID", "Email", "Program", "Year", "Role", "Organization"].map((h) => (
+              {["ID", "Email", "Program", "Year", "Role", "Attendance"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
               ))}
             </tr>
@@ -150,7 +150,13 @@ function UsersTable() {
                     {s.role}
                   </span>
                 </td>
-                <td className="px-4 py-3">{s.organization_name}</td>
+                <td className="px-4 py-3">
+                  <button
+                    className={`px-3 py-1 rounded-md text-white font-medium transition bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700`}
+                  >
+                    View
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>

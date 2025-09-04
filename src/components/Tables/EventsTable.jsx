@@ -1,9 +1,9 @@
-// EventsTable.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
 import { MoreVertical, Edit, Trash2, Eye } from "lucide-react";
 import Snackbar from "../Snackbars/Snackbar";
 import EventModal from "../Modal/EventModal";
+import { createPortal } from "react-dom";
 
 const importanceStyles = {
   Major: "bg-indigo-100 text-indigo-700 border border-indigo-300",
@@ -25,9 +25,10 @@ const formatTimeRange = (start, end) => {
   }`;
 };
 
-function EventsTable({ setSnackbar, onEdit, refreshKey }) { // ✅ accept onEdit
+function EventsTable({ setSnackbar, onEdit, refreshKey }) {
   const [events, setEvents] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, localSetSnackbar] = useState({ visible: false, message: "", type: "success" });
 
@@ -36,10 +37,31 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) { // ✅ accept onEdit
     const orgId = user?.organization_id;
     if (orgId) {
       fetchEventsByOrganization(orgId)
-        .then(data => setEvents(data))
-        .catch(err => console.error("Error fetching events:", err));
+        .then((data) => setEvents(data))
+        .catch((err) => console.error("Error fetching events:", err));
     }
   }, [refreshKey]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setOpenMenuId(null);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
+
+  const toggleMenu = (id, e) => {
+    e.stopPropagation();
+    if (openMenuId === id) {
+      setOpenMenuId(null);
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setMenuPosition({
+        top: rect.bottom + window.scrollY,
+        left: rect.left + window.scrollX,
+      });
+      setOpenMenuId(id);
+    }
+  };
 
   return (
     <div>
@@ -70,48 +92,58 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) { // ✅ accept onEdit
                     <td className="px-6 py-4">{formatTimeRange(event.start_time, event.end_time)}</td>
                     <td className="px-6 py-4">{event.location}</td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`px-2 py-1 text-xs rounded-full ${importanceStyles[event.importance] || ""}`}>
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${
+                          importanceStyles[event.importance] || ""
+                        }`}
+                      >
                         {event.importance}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-center relative">
+                    <td className="px-6 py-4 text-center">
                       <button
-                        onClick={() => setOpenMenuId(openMenuId === event.id ? null : event.id)}
+                        onClick={(e) => toggleMenu(event.id, e)}
                         className="p-2 rounded-full hover:bg-gray-200 transition"
                       >
                         <MoreVertical size={18} />
                       </button>
 
-                      {openMenuId === event.id && (
-                        <div
-                          className="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50 animate-fadeIn"
-                        >
-                          {/* ✅ Edit button triggers parent handler */}
-                          <button
-                            onClick={() => {
-                              onEdit?.(event); // call parent onEdit
-                              setOpenMenuId(null);
+                      {openMenuId === event.id &&
+                        createPortal(
+                          <div
+                            className="absolute z-50 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg animate-fadeIn"
+                            style={{
+                              top: menuPosition.top,
+                              left: menuPosition.left,
+                              position: "absolute",
                             }}
-                            className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm"
                           >
-                            <Edit size={16} /> Edit
-                          </button>
+                            <button
+                              onClick={() => {
+                                onEdit?.(event);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm"
+                            >
+                              <Edit size={16} /> Edit
+                            </button>
 
-                          <button className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm text-red-600">
-                            <Trash2 size={16} /> Delete
-                          </button>
+                            <button className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm text-red-600">
+                              <Trash2 size={16} /> Delete
+                            </button>
 
-                          <button
-                            onClick={() => {
-                              setSelectedEvent(event);
-                              setOpenMenuId(null);
-                            }}
-                            className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm"
-                          >
-                            <Eye size={16} /> View
-                          </button>
-                        </div>
-                      )}
+                            <button
+                              onClick={() => {
+                                setSelectedEvent(event);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm"
+                            >
+                              <Eye size={16} /> View
+                            </button>
+                          </div>,
+                          document.body
+                        )}
                     </td>
                   </tr>
                 ))
@@ -133,9 +165,7 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) { // ✅ accept onEdit
                           d="M12 9v3.75m-9.303 3.376a9.038 9.038 0 01-.697-3.5A9 9 0 1112 21a9 9 0 01-8.303-4.874z"
                         />
                       </svg>
-                      <p className="text-sm font-medium">
-                        No events found. Try creating one above.
-                      </p>
+                      <p className="text-sm font-medium">No events found. Try creating one above.</p>
                     </div>
                   </td>
                 </tr>
