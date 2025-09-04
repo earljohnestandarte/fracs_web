@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   fetchExcusesByOrganization,
-  updateExcuseRequest,
+  updateExcuseRequest, API_BASE_URL
 } from "../../api/excuseApi";
 import Snackbar from "../../components/Snackbars/Snackbar";
 
@@ -50,6 +50,11 @@ function ExcuseRequestManagement() {
       setSnackbar({ message: `Failed to update excuse`, type: "error" });
     }
   };
+
+  const handleView = (excuseId) => {
+  if (!excuseId) return;
+  window.open(`${API_BASE_URL}/excuses/view/${excuseId}`, "_blank");
+};
 
   const filteredExcuses = excuses
     .filter((excuse) => excuse.status === statusFilter)
@@ -149,14 +154,13 @@ function ExcuseRequestManagement() {
                     <td className="px-4 py-3 text-gray-700">{excuse.reason}</td>
                     <td className="px-4 py-3">
                       {excuse.file_path ? (
-                        <a
-                          href={JSON.parse(excuse.file_path)[0]}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline"
+                        <button
+                          type="button"
+                          onClick={() => handleView(excuse.id)}
+                          className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline text-sm"
                         >
                           View File
-                        </a>
+                        </button>
                       ) : (
                         <span className="text-gray-400">No file</span>
                       )}
