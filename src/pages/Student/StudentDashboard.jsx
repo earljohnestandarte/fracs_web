@@ -5,18 +5,18 @@ import EventModal from "../../components/Modal/EventModal";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
 import Snackbar from "../../components/Snackbars/Snackbar";
 import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
+import { Plus, Clock, CalendarDays, History } from "lucide-react"; // ✅ Lucide icons
 
-function StudentDashboard() {
+export default function StudentDashboard() {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
-  const [activeTab, setActiveTab] = useState("calendar"); // "calendar" or "events"
+  const [activeTab, setActiveTab] = useState("calendar");
 
   const user = JSON.parse(localStorage.getItem("user"));
 
   useEffect(() => {
     const organizationId = user?.organization_id;
-
     if (organizationId) {
       fetchEventsByOrganization(organizationId)
         .then((data) => setEvents(data))
@@ -24,62 +24,78 @@ function StudentDashboard() {
     }
   }, []);
 
-  // ---- Event Categorization ----
   const today = new Date();
-  const localDate = today.toLocaleDateString("en-CA"); // yyyy-mm-dd format
+  const localDate = today.toLocaleDateString("en-CA");
 
   const eventsToday = events.filter((event) => event.end_date === localDate);
   const recentEvents = events.filter((event) => event.end_date < localDate);
   const upcomingEvents = events.filter((event) => event.end_date > localDate);
 
-  const renderEventSection = (title, eventList) => (
-    <div className="mt-8">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">{title}</h2>
+  const renderEventSection = (title, color, Icon, eventList) => (
+    <div className="mt-10">
+      <div className="flex items-center gap-3 mb-6">
+        <Icon className={`w-5 h-5 ${color}`} />
+        <h2 className="text-xl font-bold text-gray-800">{title}</h2>
+      </div>
       {eventList.length > 0 ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {eventList.map((event) => (
-            <EventCard
+            <div
               key={event.id}
-              event={event}
-              onView={(event) => setSelectedEvent(event)}
-            />
+            >
+              <EventCard event={event} onView={() => setSelectedEvent(event)} />
+            </div>
           ))}
         </div>
       ) : (
-        <p className="text-gray-500">No {title.toLowerCase()}.</p>
+        <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+          <CalendarDays className="w-12 h-12 mb-3" />
+          <p>No {title.toLowerCase()} yet.</p>
+        </div>
       )}
     </div>
   );
 
   return (
-    <div className="p-4 md:p-6 max-w-7xl mx-auto">
+    <div className="relative p-4 md:p-6 max-w-7xl mx-auto">
       <Breadcrumb pageName="Student Dashboard" />
 
       {/* Tabs */}
-      <div className="flex space-x-4 border-b border-gray-200 mb-6">
-        <button
-          className={`px-4 py-2 font-medium ${activeTab === "calendar" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"}`}
-          onClick={() => setActiveTab("calendar")}
-        >
-          Calendar
-        </button>
-        <button
-          className={`px-4 py-2 font-medium ${activeTab === "events" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"}`}
-          onClick={() => setActiveTab("events")}
-        >
-          Events
-        </button>
+      <div className="flex space-x-2 border-b border-gray-200 mb-6">
+        {["calendar", "events"].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`relative px-5 py-2 rounded-t-lg font-medium transition-all duration-300
+              ${activeTab === tab 
+                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md" 
+                : "text-gray-600 hover:text-blue-500"}`}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
       </div>
 
-      {/* Tab Content */}
-      {activeTab === "calendar" && <Calendar />}
+      {/* Content */}
+      <div className="animate-fadeIn">
+        {activeTab === "calendar" && <Calendar />}
+        {activeTab === "events" && (
+          <>
+            {renderEventSection("Events Today", "text-blue-500", Clock, eventsToday)}
+            {renderEventSection("Upcoming Events", "text-green-500", CalendarDays, upcomingEvents)}
+            {renderEventSection("Past Events", "text-gray-400", History, recentEvents)}
+          </>
+        )}
+      </div>
 
-      {activeTab === "events" && (
-        <>
-          {renderEventSection("Events Today", eventsToday)}
-          {renderEventSection("Recent Events", recentEvents)}
-          {renderEventSection("Upcoming Events", upcomingEvents)}
-        </>
+      {/* Floating Add Button (optional for admins) */}
+      {parseInt(user?.role_id) === 1 && (
+        <button
+          className="fixed bottom-8 right-8 bg-gradient-to-r from-blue-500 to-indigo-500 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+          onClick={() => setSelectedEvent({})}
+        >
+          <Plus className="w-6 h-6" />
+        </button>
       )}
 
       {/* Modal */}
@@ -103,5 +119,3 @@ function StudentDashboard() {
     </div>
   );
 }
-
-export default StudentDashboard;

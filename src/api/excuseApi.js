@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080';
+export const API_BASE_URL = 'http://localhost:8080';
 
 export const fetchExcusesByOrganization = async (organizationId) => {
   try {
@@ -47,4 +47,24 @@ export const updateExcuseRequest = async (excuseId, status, userId) => {
     console.error("Error updating excuse:", error);
     throw error;
   }
+};
+
+export const deleteExcuse = async (excuseId) => {
+  try {
+    const response = await axios.delete(`${API_BASE_URL}/excuses/${excuseId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting excuse:", error);
+    throw error;
+  }
+};
+
+export const downloadExcuseFile = (fileUrl) => {
+  // triggers download
+  const link = document.createElement('a');
+  link.href = `${API_BASE_URL}/${fileUrl}`; // prepend backend URL
+  link.download = fileUrl.split("/").pop(); // file name
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
