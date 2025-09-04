@@ -86,5 +86,29 @@ export const updateEvent = async (newEventData) => {
   }
 };
 
+export const deleteEvent = async (eventId, organizationId) => {
+  if (!eventId) throw new Error("Event ID is required to delete an event.");
+  if (!organizationId) throw new Error("Organization ID is required.");
+
+  try {
+    const response = await axios.delete(
+      `${API_BASE_URL}/events/${eventId}?organizationId=${organizationId}`, 
+      {
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error(
+      "Error deleting event:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
+
+
+
+
 
 

@@ -87,7 +87,7 @@ function ExcuseRequestsPage() {
         </button>
         <button
           onClick={() => handleDelete(excuseId)}
-          className={`flex items-center gap-2 px-4 py-2 w-full text-left hover:bg-gray-50 ${isMobile ? "text-xs px-3 py-2" : ""}`}
+          className={`flex items-center gap-2 px-4 py-2 w-full text-red-500 text-left hover:bg-gray-50 ${isMobile ? "text-xs px-3 py-2" : ""}`}
         >
           <Trash2 size={isMobile ? 14 : 16} /> Delete
         </button>

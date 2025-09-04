@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchEventsByOrganization } from "../../api/eventsAPI";
+import { fetchEventsByOrganization, deleteEvent } from "../../api/eventsAPI";
 import { MoreVertical, Edit, Trash2, Eye } from "lucide-react";
 import Snackbar from "../Snackbars/Snackbar";
 import EventModal from "../Modal/EventModal";
@@ -59,6 +59,21 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) {
         left: rect.left + window.scrollX,
       });
       setOpenMenuId(id);
+    }
+  };
+
+  const handleDeleteEvent = async (eventId) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const orgId = user?.organization_id;
+
+    if (!window.confirm("Are you sure you want to delete this event?")) return;
+
+    try {
+      await deleteEvent(eventId, orgId);
+      localSetSnackbar({ visible: true, message: "Event deleted successfully", type: "success" });
+      setEvents(events.filter((e) => e.id !== eventId)); 
+    } catch (err) {
+      localSetSnackbar({ visible: true, message: "Failed to delete event", type: "error" });
     }
   };
 
@@ -128,7 +143,13 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) {
                               <Edit size={16} /> Edit
                             </button>
 
-                            <button className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm text-red-600">
+                            <button
+                              onClick={() => {
+                                handleDeleteEvent(event.id);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex items-center gap-2 px-4 py-2 w-full hover:bg-gray-50 text-sm text-red-600"
+                            >
                               <Trash2 size={16} /> Delete
                             </button>
 
