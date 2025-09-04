@@ -10,28 +10,23 @@ function StudentDashboard() {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
+  const [activeTab, setActiveTab] = useState("calendar"); // "calendar" or "events"
 
   const user = JSON.parse(localStorage.getItem("user"));
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user"));
     const organizationId = user?.organization_id;
 
     if (organizationId) {
       fetchEventsByOrganization(organizationId)
-        .then((data) => {
-          setEvents(data);
-        })
-        .catch((error) => {
-          console.error("Error fetching events:", error);
-        });
+        .then((data) => setEvents(data))
+        .catch((error) => console.error("Error fetching events:", error));
     }
   }, []);
 
   // ---- Event Categorization ----
   const today = new Date();
   const localDate = today.toLocaleDateString("en-CA"); // yyyy-mm-dd format
-  console.log(localDate);
 
   const eventsToday = events.filter((event) => event.end_date === localDate);
   const recentEvents = events.filter((event) => event.end_date < localDate);
@@ -57,12 +52,35 @@ function StudentDashboard() {
   );
 
   return (
-    <>
-      <Calendar />
+    <div className="p-4 md:p-6 max-w-7xl mx-auto">
+      <Breadcrumb pageName="Student Dashboard" />
 
-      {renderEventSection("Events Today", eventsToday)}
-      {renderEventSection("Recent Events", recentEvents)}
-      {renderEventSection("Upcoming Events", upcomingEvents)}
+      {/* Tabs */}
+      <div className="flex space-x-4 border-b border-gray-200 mb-6">
+        <button
+          className={`px-4 py-2 font-medium ${activeTab === "calendar" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"}`}
+          onClick={() => setActiveTab("calendar")}
+        >
+          Calendar
+        </button>
+        <button
+          className={`px-4 py-2 font-medium ${activeTab === "events" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"}`}
+          onClick={() => setActiveTab("events")}
+        >
+          Events
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "calendar" && <Calendar />}
+
+      {activeTab === "events" && (
+        <>
+          {renderEventSection("Events Today", eventsToday)}
+          {renderEventSection("Recent Events", recentEvents)}
+          {renderEventSection("Upcoming Events", upcomingEvents)}
+        </>
+      )}
 
       {/* Modal */}
       {selectedEvent && (
@@ -73,6 +91,8 @@ function StudentDashboard() {
           roleId={parseInt(user?.role_id)}
         />
       )}
+
+      {/* Snackbar */}
       {snackbar.visible && (
         <Snackbar
           message={snackbar.message}
@@ -80,7 +100,7 @@ function StudentDashboard() {
           onClose={() => setSnackbar({ ...snackbar, visible: false })}
         />
       )}
-    </>
+    </div>
   );
 }
 

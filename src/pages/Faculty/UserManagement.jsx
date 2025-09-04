@@ -8,7 +8,9 @@ function UserManagement() {
     return (
         <>
             <Breadcrumb pageName={"Users"} />
-            <UsersTable />
+            <UsersTable 
+                organizationId={parseInt(user?.organization_id)}
+            />
         </>
     )
 }

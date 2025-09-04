@@ -315,7 +315,6 @@ const Calendar = () => {
 
   return (
     <>
-      <Breadcrumb pageName="Calendar" />
       <section className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           {/* Nav bar */}

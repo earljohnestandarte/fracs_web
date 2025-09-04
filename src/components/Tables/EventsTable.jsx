@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
 import { MoreVertical, Edit, Trash2, Eye } from "lucide-react";
 import Snackbar from "../Snackbars/Snackbar";
@@ -42,7 +42,6 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) {
     }
   }, [refreshKey]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = () => setOpenMenuId(null);
     document.addEventListener("click", handleClickOutside);
@@ -65,10 +64,11 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) {
 
   return (
     <div>
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Events</h2>
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-md p-4 sm:p-6">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">Events</h2>
 
-        <div className="overflow-x-auto rounded-xl border border-gray-200">
+        {/* Desktop / Tablet Table */}
+        <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200">
           <table className="min-w-full text-sm text-gray-700">
             <thead className="bg-gray-50 sticky top-0 z-10">
               <tr>
@@ -172,6 +172,56 @@ function EventsTable({ setSnackbar, onEdit, refreshKey }) {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Cards Layout */}
+        <div className="md:hidden space-y-4">
+          {events.length > 0 ? (
+            events.map((event) => (
+              <div
+                key={event.id}
+                className="border border-gray-200 rounded-xl p-4 shadow-sm bg-white"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{event.title}</h3>
+                    <p className="text-gray-500 text-xs">{event.description}</p>
+                  </div>
+                  <button
+                    onClick={(e) => toggleMenu(event.id, e)}
+                    className="p-2 rounded-full hover:bg-gray-100"
+                  >
+                    <MoreVertical size={18} />
+                  </button>
+                </div>
+                <div className="mt-2 text-sm text-gray-700 space-y-1">
+                  <p>
+                    <span className="font-medium">Date:</span>{" "}
+                    {formatDateRange(event.start_date, event.end_date)}
+                  </p>
+                  <p>
+                    <span className="font-medium">Time:</span>{" "}
+                    {formatTimeRange(event.start_time, event.end_time)}
+                  </p>
+                  <p>
+                    <span className="font-medium">Location:</span> {event.location}
+                  </p>
+                  <p>
+                    <span className="font-medium">Importance:</span>{" "}
+                    <span
+                      className={`px-2 py-0.5 text-xs rounded-full ${
+                        importanceStyles[event.importance] || ""
+                      }`}
+                    >
+                      {event.importance}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="text-center text-gray-500 italic">No events available.</p>
+          )}
         </div>
       </div>
 

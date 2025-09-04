@@ -117,8 +117,8 @@ function RolesManagement() {
         </select>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto bg-white rounded-xl shadow-md border border-gray-200">
+      {/* Table for md+ screens */}
+      <div className="hidden md:block overflow-x-auto bg-white rounded-xl shadow-md border border-gray-200">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
             <tr>
@@ -128,59 +128,85 @@ function RolesManagement() {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-100">
-            {loading ? (
-              <tr>
-                <td colSpan="3" className="text-center py-6 text-gray-500">Loading users…</td>
-              </tr>
-            ) : filteredUsers.length === 0 ? (
-              <tr>
-                <td colSpan="3" className="text-center py-8 text-gray-500">
-                  No users found
-                </td>
-              </tr>
-            ) : (
-              filteredUsers.map((u) => {
-                const selectedRoleId = selectedRoles[u.id];
-                const roleName = getRoleNameById(selectedRoleId);
-                const isUpdating = updatingUserIds.includes(u.id);
-                const hasChanged = selectedRoleId !== u.role_id;
-                return (
-                  <tr key={u.id} className="hover:bg-gray-50 transition">
-                    <td className="px-4 py-3">{u.email}</td>
-                    <td className="px-4 py-3 flex items-center gap-2">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRoleBadgeClasses(roleName)}`}>
-                        {roleName}
-                      </span>
-                      <select
-                        value={selectedRoleId}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                        className="p-1 border rounded-md focus:ring-2 focus:ring-indigo-500"
-                        disabled={isUpdating}
-                      >
-                        {roles.map((r) => (
-                          <option key={r.id} value={r.id}>{r.role}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => handleUpdateRole(u.id)}
-                        disabled={!hasChanged || isUpdating}
-                        className={`px-3 py-1 rounded-md text-white font-medium transition 
-                          ${!hasChanged || isUpdating
-                            ? "bg-gray-300 cursor-not-allowed"
-                            : "bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"}`}
-                      >
-                        {isUpdating ? "Updating…" : "Update"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+            {filteredUsers.map((u) => {
+              const selectedRoleId = selectedRoles[u.id];
+              const roleName = getRoleNameById(selectedRoleId);
+              const isUpdating = updatingUserIds.includes(u.id);
+              const hasChanged = selectedRoleId !== u.role_id;
+              return (
+                <tr key={u.id} className="hover:bg-gray-50 transition">
+                  <td className="px-4 py-3 max-w-xs break-words">{u.email}</td> {/* wrap long email */}
+                  <td className="px-4 py-3 flex items-center gap-2">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRoleBadgeClasses(roleName)}`}>
+                      {roleName}
+                    </span>
+                    <select
+                      value={selectedRoleId}
+                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                      className="p-1 border rounded-md focus:ring-2 focus:ring-indigo-500 max-w-[150px]" // limit width
+                      disabled={isUpdating}
+                    >
+                      {roles.map((r) => (
+                        <option key={r.id} value={r.id}>{r.role}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => handleUpdateRole(u.id)}
+                      disabled={!hasChanged || isUpdating}
+                      className={`px-3 py-1 rounded-md text-white font-medium transition 
+                        ${!hasChanged || isUpdating ? "bg-gray-300 cursor-not-allowed" : "bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"}`}
+                    >
+                      {isUpdating ? "Updating…" : "Update"}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+
+      {/* Card list for small screens */}
+      <div className="md:hidden space-y-4">
+        {filteredUsers.map((u) => {
+          const selectedRoleId = selectedRoles[u.id];
+          const roleName = getRoleNameById(selectedRoleId);
+          const isUpdating = updatingUserIds.includes(u.id);
+          const hasChanged = selectedRoleId !== u.role_id;
+          return (
+            <div key={u.id} className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 space-y-2">
+              <div className="flex justify-between items-start">
+                <p className="text-gray-800 font-medium break-words max-w-[70%]">{u.email}</p> {/* wrap email */}
+                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRoleBadgeClasses(roleName)}`}>
+                  {roleName}
+                </span>
+              </div>
+              <select
+                value={selectedRoleId}
+                onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                className="w-full md:w-auto p-2 border rounded-md focus:ring-2 focus:ring-indigo-500"
+                disabled={isUpdating}
+              >
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>{r.role}</option>
+                ))}
+              </select>
+              <button
+                onClick={() => handleUpdateRole(u.id)}
+                disabled={!hasChanged || isUpdating}
+                className={`w-full px-3 py-2 rounded-md text-white font-medium transition 
+                  ${!hasChanged || isUpdating ? "bg-gray-300 cursor-not-allowed" : "bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"}`}
+              >
+                {isUpdating ? "Updating…" : "Update"}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+
 
       {snackbar && (
         <Snackbar

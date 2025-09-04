@@ -1,186 +1,214 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { fetchAttendanceByStudentId } from "../../api/attendanceApi";
-import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
 
-/* -------------------- Vertical Discrete Graph -------------------- */
-function VerticalDiscreteGraph({ items = [], highlightLast = true }) {
-  const colors = {
-    Present: "bg-green-500",
-    Absent: "bg-red-500",
-    Late: "bg-yellow-400",
-    Pending: "bg-gray-300",
-  };
-
-  return (
-    <div className="relative h-full">
-      {/* Center spine */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gray-200" />
-      {/* Dots */}
-      <div className="flex flex-col items-center justify-between h-full py-4">
-        {items.map((it, idx) => (
-          <div key={idx} className="flex flex-col items-center w-full">
-            <div
-              className={[
-                "relative z-10 rounded-full ring-4 ring-white shadow",
-                highlightLast && idx === items.length - 1
-                  ? "w-3.5 h-3.5"
-                  : "w-3 h-3",
-                colors[it.status] || colors.Pending,
-              ].join(" ")}
-              title={`${it.label} • ${it.status}`}
-            />
-            {idx < items.length - 1 && (
-              <div className="flex-1 w-[2px] bg-gray-200" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------- Main Component ------------------------- */
 function AttendancePage() {
-  const [attendances, setAttendances] = useState(null);
+  const [attendances, setAttendances] = useState({ events: [], legends: [] });
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
     const studentId = parseInt(user?.id);
     const organizationId = parseInt(user?.organization_id);
 
-    if (studentId) {
-      fetchAttendanceByStudentId(studentId, organizationId).then((data) => {
-        setAttendances(data);
-      });
-    }
+    if (!studentId || !organizationId) return;
+
+    setLoading(true);
+    fetchAttendanceByStudentId(studentId, organizationId)
+      .then((data) => {
+        setAttendances({
+          events: data.events || [],
+          legends: data.legends || [],
+        });
+      })
+      .catch((err) => {
+        console.error("Error fetching attendance:", err);
+        setAttendances({ events: [], legends: [] });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  if (!attendances)
+  if (loading)
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="bg-white p-6 rounded-lg shadow text-gray-700">
+          Loading attendance...
+        </div>
       </div>
     );
 
-  const today = new Date();
-  const formatDate = (dateStr) =>
-    new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+  const formatDateTime = (dateStr) =>
+    dateStr
+      ? new Date(dateStr).toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "—";
 
-  const eventsSorted = [...attendances.events].sort(
-    (a, b) => new Date(a.start_date) - new Date(b.start_date)
-  );
+  const filteredEvents =
+    filter === "All"
+      ? attendances.events
+      : attendances.events.filter((e) => e.status_value === filter);
 
-  const toStatus = (event) => {
-    const eventEnd = new Date(event.end_date);
-    if (eventEnd < today && !event.attendance_id) return "Absent";
-    return event.status_name || "Pending";
+  const statusColors = {
+    P: "bg-green-100 text-green-700 border border-green-300",
+    A: "bg-red-100 text-red-700 border border-red-300",
+    L: "bg-yellow-100 text-yellow-700 border border-yellow-300",
+    E: "bg-blue-100 text-blue-700 border border-blue-300",
   };
 
-  const graphItems = eventsSorted.map((e) => ({
-    status: toStatus(e),
-    label: formatDate(e.start_date),
-  }));
-
-  const statusClasses = {
-    Present: "bg-green-100 text-green-700",
-    Absent: "bg-red-100 text-red-700",
-    Late: "bg-yellow-100 text-yellow-700",
-    Pending: "bg-blue-100 text-blue-700",
-  };
+  const activeButton = "shadow-md scale-105 border-2 border-indigo-600";
+  const inactiveButton = "hover:opacity-80 hover:scale-105 transition";
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      <Breadcrumb pageName="Attendance History" />
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+      <h2 className="text-2xl font-bold mb-6 text-gray-900">My Recent Attendances</h2>
+      <div className="bg-white w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden">
+        <div className="flex gap-2 px-4 sm:px-6 py-3 border-b bg-gray-50 overflow-x-auto scrollbar-thin">
+          {/* All button */}
+          <button
+            onClick={() => setFilter("All")}
+            className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex-shrink-0 transition ${
+              filter === "All"
+                ? `bg-indigo-600 text-white ${activeButton}`
+                : `bg-gray-100 text-gray-700 ${inactiveButton}`
+            }`}
+          >
+            All
+          </button>
 
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
-          Attendance History
-        </h1>
-        <p className="text-gray-500 text-sm">
-          Visual transaction-style attendance records with a discrete graph.
-        </p>
-      </header>
-
-      {/* Legend */}
-      <div className="mb-8 bg-white/60 backdrop-blur-md border border-gray-200 rounded-2xl p-6 shadow">
-        <h2 className="text-lg font-semibold mb-4 text-gray-800">Legend</h2>
-        <ul className="flex flex-wrap gap-3">
+          {/* Legend-based buttons */}
           {attendances.legends.map((l) => (
-            <li
+            <button
               key={l.id}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white shadow-sm border"
+              onClick={() => setFilter(l.value)}
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex-shrink-0 transition ${
+                filter === l.value
+                  ? `${statusColors[l.value]} ${activeButton}`
+                  : `${statusColors[l.value]} opacity-70 ${inactiveButton}`
+              }`}
             >
-              <span
-                className={`w-3.5 h-3.5 rounded-full shadow ${
-                  l.name === "Present"
-                    ? "bg-green-500"
-                    : l.name === "Absent"
-                    ? "bg-red-500"
-                    : l.name === "Late"
-                    ? "bg-yellow-400"
-                    : "bg-blue-500"
-                }`}
-              />
-              <span className="text-gray-700 text-sm font-medium">
-                {l.name}
-              </span>
-            </li>
+              {l.name}
+            </button>
           ))}
-        </ul>
-      </div>
-
-      {/* New Layout */}
-      <div className="grid grid-cols-[84px_1fr] gap-6 items-stretch">
-        {/* Graph */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow p-3">
-          <div className="h-[560px] md:h-[640px]">
-            <VerticalDiscreteGraph items={graphItems} />
-          </div>
         </div>
 
-        {/* Transaction feed */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          {eventsSorted.map((event, idx) => {
-            const statusName = toStatus(event);
-            return (
+        {/* Desktop Table */}
+        <div className="hidden md:block p-4 sm:p-6 overflow-x-auto">
+          <table className="w-full text-sm border-collapse rounded-lg overflow-hidden shadow-md">
+            <thead>
+              <tr className="bg-gray-100 text-gray-700">
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Title</th>
+                <th className="px-4 py-3 text-left">Location</th>
+                <th className="px-4 py-3 text-left">Time In</th>
+                <th className="px-4 py-3 text-left">Time Out</th>
+                <th className="px-4 py-3 text-left">Remarks</th>
+                <th className="px-4 py-3 text-left">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {filteredEvents.length > 0 ? (
+                filteredEvents.map((event) => (
+                  <tr
+                    key={event.event_id}
+                    className="hover:bg-gray-50 transition"
+                  >
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+                      {formatDateTime(event.start_date)}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-gray-900">
+                      {event.title}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {event.location}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {formatDateTime(event.timein)}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {formatDateTime(event.timeout)}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {event.remarks || "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          statusColors[event.status_value] ||
+                          "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {event.status_name}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan="7"
+                    className="px-4 py-8 text-center text-gray-500 italic"
+                  >
+                    No records found for this filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="block md:hidden p-4 space-y-4">
+          {filteredEvents.length > 0 ? (
+            filteredEvents.map((event) => (
               <div
                 key={event.event_id}
-                className={`flex items-center justify-between px-6 py-4 ${
-                  idx !== eventsSorted.length - 1
-                    ? "border-b border-gray-100"
-                    : ""
-                } hover:bg-gray-50 transition`}
+                className="bg-white rounded-lg border shadow-sm p-4"
               >
-                {/* Left: Date + Title */}
-                <div className="flex flex-col">
-                  <span className="text-sm text-gray-500">
-                    {formatDate(event.start_date)}
-                  </span>
-                  <span className="font-medium text-gray-900">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-semibold text-gray-900">
                     {event.title}
+                  </h3>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                      statusColors[event.status_value] ||
+                      "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    {event.status_name}
                   </span>
                 </div>
-
-                {/* Middle: Location */}
-                <div className="hidden md:block text-sm text-gray-500">
-                  📍 {event.location}
+                <p className="text-xs text-gray-500 mb-1">
+                  {formatDateTime(event.start_date)}
+                </p>
+                <p className="text-xs text-gray-600">📍 {event.location}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-gray-600">
+                  <p>
+                    <span className="font-medium">Time In:</span>{" "}
+                    {formatDateTime(event.timein)}
+                  </p>
+                  <p>
+                    <span className="font-medium">Time Out:</span>{" "}
+                    {formatDateTime(event.timeout)}
+                  </p>
                 </div>
-
-                {/* Status */}
-                <span
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium ${
-                    statusClasses[statusName] || statusClasses.Pending
-                  }`}
-                >
-                  {statusName}
-                </span>
+                {event.remarks && (
+                  <p className="mt-2 text-xs text-gray-600 italic">
+                    {event.remarks}
+                  </p>
+                )}
               </div>
-            );
-          })}
+            ))
+          ) : (
+            <p className="text-center text-gray-500 italic py-8">
+              No records found for this filter.
+            </p>
+          )}
         </div>
       </div>
     </div>
