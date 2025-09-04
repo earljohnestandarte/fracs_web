@@ -5,15 +5,17 @@ import AttendancePage from '../pages/Student/AttendancePage';
 import ExcuseRequestsPage from '../pages/Student/ExcuseRequestsPage';
 import SettingsPage from '../pages/Student/SettingsPage';
 import OfficerEventManagement from '../pages/Student/OfficerEventManagement';
+import OrgAttendanceManagement from '../pages/Student/OrgAttendanceManagement';
 
 function StudentRoutes() {
   return (
     <Routes>
         <Route path="dashboard" element={<StudentDashboard />} />
-        <Route path="excuse_requests" element={<ExcuseRequestsPage />} />
+        <Route path="excuse-requests" element={<ExcuseRequestsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="attendance" element={<AttendancePage />} />
         <Route path="events" element={<OfficerEventManagement />} />
+        <Route path="organization-attendance" element={<OrgAttendanceManagement/>} />
     </Routes>
   )
 }

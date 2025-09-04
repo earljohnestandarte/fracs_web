@@ -6,6 +6,22 @@ import ScannerModal from "./ScannerModal";
 const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
   const [showExcuseModal, setShowExcuseModal] = useState(false);
   const [showScanner, setShowScanner] = useState(false)
+
+  const currentDate = new Date();
+
+  const year = currentDate.getFullYear();
+  const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+  const day = String(currentDate.getDate()).padStart(2, '0');
+
+  const hours = currentDate.getHours().toString().padStart(2, '0');
+  const minutes = currentDate.getMinutes().toString().padStart(2, '0');
+  const seconds = currentDate.getSeconds().toString().padStart()
+
+  const formattedDate = `${year}-${month}-${day}`;
+  const formattedTime = `${hours}-${minutes}-${seconds}`;
+
+  console.log(`Date Now: ${formattedDate} \n Time Now: ${formattedTime}`);
+
   if (!event) return null;
   console.log(event)
 
@@ -102,30 +118,53 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
               <span className="truncate">{event.created_by}</span>
             </div>
           </div>
-
           {/* Actions */}
           <div className="px-6 py-4 border-t flex justify-end">
-            {roleId === 2 ? (
-              <>
-                <button
-                  onClick={() => setShowScanner(true)}
-                  className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
-                >
-                  Start Attendance
-                </button>
-              </>
-              ) : (
-                <>
+            {roleId === 2 ? (() => {
+              // Build event start and end Date objects
+              const now = new Date();
+              const eventStart = new Date(`${event.start_date}T${event.start_time}`);
+              const eventEnd = new Date(`${event.end_date}T${event.end_time}`);
+
+              if (now < eventStart) {
+                // Before event
+                return (
                   <button
                     onClick={() => setShowExcuseModal(true)}
                     className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
                   >
-                    Can’t attend?
+                    Can't Attend
                   </button>
-                </>
-              )
-            }
-            
+                );
+              } else if (now >= eventStart && now <= eventEnd) {
+                // During event
+                return (
+                  <button
+                    onClick={() => setShowScanner(true)}
+                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                  >
+                    Start Attendance
+                  </button>
+                );
+              } else {
+                // After event
+                return (
+                  <button
+                    onClick={() => setShowExcuseModal(true)}
+                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                  >
+                    Didn’t attend?
+                  </button>
+                );
+              }
+            })() : (
+              <button
+                onClick={() => setShowExcuseModal(true)}
+                className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+              >
+                Can’t attend?
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -75,7 +75,7 @@ function AttendanceManagement() {
   };
 
   return (
-    <div className="p-8 bg-gray-50 min-h-screen">
+    <div className="p-8 min-h-screen">
       <h2 className="text-3xl font-bold text-gray-900 mb-8 tracking-tight">
         Attendance Management
       </h2>
