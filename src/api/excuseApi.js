@@ -68,3 +68,22 @@ export const downloadExcuseFile = (fileUrl) => {
   link.click();
   document.body.removeChild(link);
 };
+
+export const updateExcuse = async (excuseId, formData) => {
+  try {
+    // Tell CI this is a PUT operation
+    formData.append("_method", "PUT");
+
+    const response = await axios.post(
+      `${API_BASE_URL}/excuses/update/${excuseId}`,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating excuse:", error);
+    throw error;
+  }
+};
+
+

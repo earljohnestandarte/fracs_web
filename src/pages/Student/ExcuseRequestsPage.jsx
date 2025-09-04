@@ -224,6 +224,11 @@ function ExcuseRequestsPage() {
           eventId={editingExcuse.event_id}
           setSnackbar={setSnackbar}
           initialData={editingExcuse}
+          onUpdate={(updatedExcuse) => {
+          setExcuses((prev) =>
+            prev.map((e) => (e.id === updatedExcuse.id ? updatedExcuse : e))
+          );
+        }}
         />
       )}
 

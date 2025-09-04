@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Upload } from "lucide-react";
-import { createExcuse } from "../../api/excuseApi"; 
+import { createExcuse, updateExcuse } from "../../api/excuseApi"; 
 import Snackbar from "../Snackbars/Snackbar";
 
-const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
+const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar, initialData, onUpdate }) => {
   const [files, setFiles] = useState([]);
   const [title, setTitle] = useState("");
   const [reason, setReason] = useState("");
@@ -11,16 +11,37 @@ const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
 
   const allowedTypes = ["application/pdf"];
 
+  // Populate state when editing
+  useEffect(() => {
+    if (initialData) {
+      setTitle(initialData.title || "");
+      setReason(initialData.reason || "");
+
+      // If existing files are stored as JSON array of paths
+      if (initialData.file_path) {
+        try {
+          const existingFiles = JSON.parse(initialData.file_path).map((f) => ({
+            name: f.split("/").pop(),
+            url: f
+          }));
+          setFiles(existingFiles);
+        } catch {
+          setFiles([]);
+        }
+      }
+    }
+  }, [initialData]);
+
   const handleFileChange = (e) => {
-    const filteredFiles = Array.from(e.target.files).filter(file =>
+    const newFiles = Array.from(e.target.files).filter(file =>
       allowedTypes.includes(file.type)
     );
 
-    if (filteredFiles.length !== e.target.files.length) {
+    if (newFiles.length !== e.target.files.length) {
       setSnackbar({ visible: true, message: "Only PDF files are allowed.", type: "error" });
     }
 
-    setFiles([...files, ...filteredFiles]);
+    setFiles([...files, ...newFiles]);
   };
 
   const handleDrop = (e) => {
@@ -52,17 +73,32 @@ const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
     formData.append("event_id", eventId);
     formData.append("user_id", userId);
 
-    files.forEach(file => formData.append("excuse_file[]", file));
+    // Only append actual File objects
+    files.forEach((file) => {
+      if (file instanceof File) formData.append("excuse_file[]", file);
+    });
 
     try {
-      await createExcuse(formData);
-      setSnackbar({ visible: true, message: "Excuse submitted successfully!", type: "success" });
-      onClose();
+      if (initialData) {
+        const updated = await updateExcuse(initialData.id, formData);
+        setSnackbar({ open: true, message: "Excuse updated successfully!", type: "success" });
+
+        // Notify parent about the updated excuse
+        if (typeof onUpdate === "function") {
+          onUpdate(updated.data); // `updated.data` comes from your API response
+        }
+
+        setTimeout(() => onClose(), 50); 
+      } else {
+        await createExcuse(formData);
+        setSnackbar({ open: true, message: "Excuse submitted successfully!", type: "success" });
+        setTimeout(() => onClose(), 50);
+      }
     } catch (error) {
-      setSnackbar({ visible: true, message: "Failed to submit excuse.", type: "error" });
-    } finally {
-      setLoading(false);
+      setSnackbar({ open: true, message: "Failed to submit excuse.", type: "error" });
     }
+
+
   };
 
   return (
@@ -72,7 +108,7 @@ const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
           <X className="w-6 h-6" />
         </button>
 
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Submit Excuse</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">{initialData ? "Edit Excuse" : "Submit Excuse"}</h2>
 
         <div className="mb-4">
           <label className="block text-gray-700 mb-1">Title</label>
@@ -122,7 +158,7 @@ const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
             <ul className="space-y-2">
               {files.map((file, i) => (
                 <li key={i} className="flex items-center justify-between text-sm bg-gray-50 px-3 py-2 rounded-md border">
-                  <span>{file.name}</span>
+                  <span>{file.name || file}</span>
                   <button onClick={() => handleRemoveFile(i)} className="text-red-500 hover:underline">
                     Remove
                   </button>
@@ -141,7 +177,7 @@ const ExcuseModal = ({ onClose, organizationId, eventId, setSnackbar }) => {
             disabled={loading}
             className="px-6 py-2 rounded-lg bg-[#232443] text-white hover:bg-[#50507a] transition disabled:opacity-50"
           >
-            {loading ? "Submitting..." : "Submit"}
+            {loading ? "Submitting..." : initialData ? "Update" : "Submit"}
           </button>
         </div>
       </div>
