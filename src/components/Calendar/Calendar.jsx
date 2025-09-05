@@ -90,7 +90,7 @@ const Calendar = () => {
               key={idx}
               className={`relative min-h-[80px] sm:min-h-[100px] p-1 border border-gray-100 hover:bg-gray-50 transition
                 ${currentMonth ? "bg-white" : "bg-gray-50 text-gray-400"}
-                ${isToday ? "ring-2 ring-indigo-500" : ""}`}
+                ${isToday ? "ring-2 ring-[#8d2578]" : ""}`}
             >
               <div className="absolute top-1 right-1 text-xs font-semibold">{date.getDate()}</div>
               <div className="mt-5 space-y-0.5 overflow-hidden">
@@ -302,7 +302,7 @@ const Calendar = () => {
             onClick={() => setView(mode)}
             className={`px-3 py-1 rounded text-xs sm:text-sm capitalize ${
               view === mode
-                ? "bg-indigo-600 text-white"
+                ? "bg-[#8d2578] text-white"
                 : "bg-white border text-gray-700 hover:bg-gray-100"
             }`}
           >

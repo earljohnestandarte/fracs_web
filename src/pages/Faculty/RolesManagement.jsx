@@ -156,7 +156,7 @@ function RolesManagement() {
                       onClick={() => handleUpdateRole(u.id)}
                       disabled={!hasChanged || isUpdating}
                       className={`px-3 py-1 rounded-md text-white font-medium transition 
-                        ${!hasChanged || isUpdating ? "bg-gray-300 cursor-not-allowed" : "bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"}`}
+                        ${!hasChanged || isUpdating ? "bg-gray-300 cursor-not-allowed" : "bg-gradient-to-br from-[#792121] to-[#a730a1] hover:from-indigo-600 hover:to-purple-700"}`}
                     >
                       {isUpdating ? "Updating…" : "Update"}
                     </button>

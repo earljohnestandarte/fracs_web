@@ -66,7 +66,7 @@ function AttendanceModal({ userId, organizationId, isOpen, onClose }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-white w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gradient-to-r from-[#792121] to-[#a730a1] text-white">
           <h2 className="text-base sm:text-lg font-semibold tracking-wide">
             Attendance Records
           </h2>

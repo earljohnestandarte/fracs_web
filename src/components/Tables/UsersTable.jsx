@@ -227,7 +227,7 @@ function UsersTable({ organizationId }) {
                       setSelectedUser(s);
                       setIsModalOpen(true);
                     }}
-                    className="px-3 py-1 rounded-md text-white font-medium transition bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                    className="px-3 py-1 rounded-md text-white font-medium transition bg-gradient-to-br from-[#792121] to-[#a730a1] hover:from-indigo-600 hover:to-purple-700"
                   >
                     View
                   </button>
@@ -264,7 +264,7 @@ function UsersTable({ organizationId }) {
                 setSelectedUser(s);
                 setIsModalOpen(true);
               }}
-              className="w-full px-3 py-2 rounded-md text-white font-medium transition bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+              className="w-full px-3 py-2 rounded-md text-white font-medium transition bg-gradient-to-r from-[#792121] to-[#a730a1] hover:from-indigo-600 hover:to-purple-700"
             >
               View Attendance
             </button>

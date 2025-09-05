@@ -3,86 +3,119 @@ import { useAuth } from "../../context/AuthContext";
 import { loginUser } from "../../api/authAPI";
 import { useNavigate } from "react-router-dom";
 import Logo from "../../assets/images/fracs_logo.png";
+import { Eye, EyeOff } from "lucide-react";
 
 export const LoginPage = () => {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const greeting = new Date().getHours() < 12 ? "Good morning" : "Welcome back";
 
-    loginUser(email, password)
-      .then((userData) => {
-        login(userData.data);
-        const role = parseInt(userData.data.role_id);
-        if (role === 1 || role === 2) {
-          navigate("/student/dashboard", { replace: true });
-        } else if (role === 3 || role === 4) {
-          navigate("/faculty/dashboard", { replace: true });
-        } else if (role === 5) {
-          navigate("/admin/dashboard", { replace: true });
-        } else {
-          navigate("/", { replace: true });
-        }
-      })
-      .catch((error) => {
-        alert("Login failed: " + error.message);
-      });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg("");
+
+    try {
+      const userData = await loginUser(email, password);
+      login(userData.data);
+      const role = parseInt(userData.data.role_id);
+      if (role === 1 || role === 2) {
+        navigate("/student/dashboard", { replace: true });
+      } else if (role === 3 || role === 4) {
+        navigate("/faculty/dashboard", { replace: true });
+      } else if (role === 5) {
+        navigate("/admin/dashboard", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+    } catch (error) {
+      setErrorMsg("Login failed: " + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] relative overflow-hidden">
-      {/* Animated background shapes */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-pink-300/20 rounded-full mix-blend-multiply blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-0 -right-40 w-96 h-96 bg-purple-400/20 rounded-full mix-blend-multiply blur-3xl animate-pulse delay-100"></div>
+      <div className="absolute inset-0 bg-[url('/biometric-pattern.svg')] bg-cover opacity-10 animate-pulse"></div>
 
-      {/* Login Card */}
-      <div className="relative z-10 bg-white border border-white/20 rounded-3xl shadow-2xl max-w-md w-full p-10">
-        {/* Logo */}
-        <div className="mx-auto w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-xl ring-4 ring-white/30 mb-6 -mt-20">
-          <img src={Logo} alt="Fracs Logo" className="w-20 h-20 object-contain" />
+      <div className="relative z-10 bg-white/20 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl max-w-md w-full p-10 animate-fadeIn">
+        <div className="mx-auto w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-xl ring-4 ring-white/30 mb-6 -mt-20">
+          <img src={Logo} alt="FRACS Logo" className="w-20 h-20 object-contain animate-pulse-slow" />
         </div>
 
-        <h2 className="text-3xl font-extrabold text-center text-gray-900 tracking-tight mb-2">
-          Welcome Back
-        </h2>
-        <p className="text-center text-gray-500 mb-8">Log in to continue to Fracs Web</p>
+        <h2 className="text-3xl font-extrabold text-center text-[#3b083b] mb-2">{greeting}</h2>
+        <p className="text-center text-[#fce8ff] mb-8">Log in to continue to FRACS Web</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 rounded-xl border border-gray-200 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-gray-400"
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded-xl border border-gray-200 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-gray-400"
-            required
-          />
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-white">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5]"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-white">Password</label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5] pr-12"
+                placeholder="Enter password"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3 text-[#6f3b6f] hover:text-[#B22543]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+          </div>
+
+          {errorMsg && (
+            <div className="text-red-400 text-sm text-center">{errorMsg}</div>
+          )}
+
           <button
             type="submit"
-            className="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#B22543] to-[#a730a1] shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+            disabled={loading}
+            className={`w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#B22543] to-[#a730a1] shadow-lg hover:shadow-xl transition-all ${
+              loading ? "opacity-50 cursor-not-allowed" : "hover:-translate-y-0.5"
+            }`}
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-gray-500">
-          Don&apos;t have an account?{" "}
-          <a href="/register" className="text-[#B22543] font-semibold hover:underline">
-            Sign up
-          </a>
+        <p className="mt-6 text-center text-[#fce8ff]">
+          Don’t have an account?{" "}
+          <a href="/register" className="text-[#B22543] font-semibold hover:underline">Sign up</a>
+        </p>
+
+        <p className="mt-4 text-center text-xs text-[#d9c3e5]">
+          🔒 Secure Login · <a href="/privacy" className="underline text-[#fce8ff]">Privacy Policy</a>
         </p>
       </div>
     </div>
+
   );
 };
 

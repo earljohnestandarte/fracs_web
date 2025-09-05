@@ -135,7 +135,7 @@ function AttendanceManagement() {
             {/* View Records Button */}
             <button
               onClick={() => handleViewRecords(event)}
-              className="mt-2 md:mt-0 ml-0 md:ml-4 px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs md:text-sm font-medium hover:from-indigo-600 hover:to-purple-700 transition shadow-sm"
+              className="mt-2 md:mt-0 ml-0 md:ml-4 px-3 py-1.5 rounded-lg bg-gradient-to-br from-[#792121] to-[#a730a1] text-white text-xs md:text-sm font-medium hover:from-indigo-600 hover:to-purple-700 transition shadow-sm"
             >
               View Records
             </button>

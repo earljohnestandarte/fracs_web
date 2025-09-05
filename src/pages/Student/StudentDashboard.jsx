@@ -68,7 +68,7 @@ export default function StudentDashboard() {
             onClick={() => setActiveTab(tab)}
             className={`relative px-5 py-2 rounded-t-lg font-medium transition-all duration-300
               ${activeTab === tab 
-                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md" 
+                ? "bg-gradient-to-r from-[#792121] via-[#8d2578] to-[#a730a1] text-white shadow-md" 
                 : "text-gray-600 hover:text-blue-500"}`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -87,16 +87,6 @@ export default function StudentDashboard() {
           </>
         )}
       </div>
-
-      {/* Floating Add Button (optional for admins) */}
-      {parseInt(user?.role_id) === 1 && (
-        <button
-          className="fixed bottom-8 right-8 bg-gradient-to-r from-blue-500 to-indigo-500 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
-          onClick={() => setSelectedEvent({})}
-        >
-          <Plus className="w-6 h-6" />
-        </button>
-      )}
 
       {/* Modal */}
       {selectedEvent && (

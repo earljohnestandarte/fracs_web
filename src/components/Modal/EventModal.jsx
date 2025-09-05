@@ -131,7 +131,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                 return (
                   <button
                     onClick={() => setShowExcuseModal(true)}
-                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                    className="px-5 py-2.5 rounded-lg bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] text-white text-sm font-medium hover:bg-indigo-700 transition"
                   >
                     Can't Attend
                   </button>
@@ -141,7 +141,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                 return (
                   <button
                     onClick={() => setShowScanner(true)}
-                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                    className="px-5 py-2.5 rounded-lg bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] text-white text-sm font-medium hover:bg-indigo-700 transition"
                   >
                     Start Attendance
                   </button>
@@ -151,7 +151,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                 return (
                   <button
                     onClick={() => setShowExcuseModal(true)}
-                    className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                    className="px-5 py-2.5 rounded-lg bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] text-white text-sm font-medium hover:bg-indigo-700 transition"
                   >
                     Didn’t attend?
                   </button>
@@ -160,7 +160,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
             })() : (
               <button
                 onClick={() => setShowExcuseModal(true)}
-                className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+                className="px-5 py-2.5 rounded-lg bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] text-white text-sm font-medium hover:bg-indigo-700 transition"
               >
                 Can’t attend?
               </button>

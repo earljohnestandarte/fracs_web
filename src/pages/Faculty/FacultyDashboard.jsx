@@ -96,8 +96,8 @@ export default function FacultyDashboard() {
             onClick={() => setActiveTab(key)}
             className={`flex items-center gap-2 px-3 sm:px-5 py-2 rounded-t-lg font-medium transition-all duration-300 flex-shrink-0
               ${activeTab === key
-                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md"
-                : "text-gray-600 hover:text-blue-500"}`}
+                ? "bg-gradient-to-r from-[#792121] via-[#8d2578] to-[#a730a1] text-white shadow-md"
+                : "text-gray-600 hover:text-[#792121]"}`}
           >
             <Icon className="w-4 h-4" />
             <span className="truncate">{label}</span>
