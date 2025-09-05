@@ -50,7 +50,7 @@ export const LoginPage = () => {
           <img src={Logo} alt="FRACS Logo" className="w-20 h-20 object-contain animate-pulse-slow" />
         </div>
 
-        <h2 className="text-3xl font-extrabold text-center text-[#3b083b] mb-2">{greeting}</h2>
+        <h2 className="text-3xl font-extrabold text-center text-gray-950 mb-2">{greeting}</h2>
         <p className="text-center text-[#fce8ff] mb-8">Log in to continue to FRACS Web</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -82,7 +82,7 @@ export const LoginPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-[#6f3b6f] hover:text-[#B22543]"
+                className="absolute right-3 top-3 text-[#6f3b6f] hover:text-[#B22543] "
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -97,7 +97,7 @@ export const LoginPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#B22543] to-[#a730a1] shadow-lg hover:shadow-xl transition-all ${
+            className={`w-full py-3 rounded-xl border border-gray-300 font-semibold text-white bg-gradient-to-r from-[#B22543] to-[#a730a1] shadow-lg hover:shadow-xl transition-all ${
               loading ? "opacity-50 cursor-not-allowed" : "hover:-translate-y-0.5"
             }`}
           >
@@ -107,11 +107,11 @@ export const LoginPage = () => {
 
         <p className="mt-6 text-center text-[#fce8ff]">
           Don’t have an account?{" "}
-          <a href="/register" className="text-[#B22543] font-semibold hover:underline">Sign up</a>
+          <a href="/register" className="text-[#460e2f] font-semibold hover:underline">Sign up</a>
         </p>
 
         <p className="mt-4 text-center text-xs text-[#d9c3e5]">
-          🔒 Secure Login · <a href="/privacy" className="underline text-[#fce8ff]">Privacy Policy</a>
+          Secure Login · <a href="/privacy" className="underline text-[#fce8ff]">Privacy Policy</a>
         </p>
       </div>
     </div>
