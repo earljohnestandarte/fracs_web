@@ -78,7 +78,7 @@ function UsersTable({ organizationId }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold mb-4 text-gray-800">Users</h1>
+      <h1 className="text-3xl font-bold mb-4 text-gray-800">Users</h1>
 
       {/* 🔍 Search Box */}
       <div className="bg-white p-4 rounded-xl border border-gray-200 mb-4 shadow-sm">
