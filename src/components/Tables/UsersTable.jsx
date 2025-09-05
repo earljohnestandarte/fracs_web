@@ -80,7 +80,7 @@ function UsersTable({ organizationId }) {
     <>
       <h1 className="text-3xl font-bold mb-4 text-gray-800">Users</h1>
 
-      {/* 🔍 Search Box */}
+      {/* Search Box */}
       <div className="bg-white p-4 rounded-xl border border-gray-200 mb-4 shadow-sm">
         <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">
           Search
@@ -100,7 +100,7 @@ function UsersTable({ organizationId }) {
         </div>
       </div>
 
-      {/* 🎛️ Filters */}
+      {/* Filters */}
       <div className="bg-white p-3 rounded-xl border border-gray-200 mb-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 flex-wrap">
           {/* Role Filter */}
@@ -181,7 +181,7 @@ function UsersTable({ organizationId }) {
       </div>
 
 
-      {/* 📊 Table for md+ */}
+      {/* Table for md+ */}
       <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-100 text-gray-700 text-xs uppercase sticky top-0 z-10">
@@ -238,7 +238,7 @@ function UsersTable({ organizationId }) {
         </table>
       </div>
 
-      {/* 📱 Card layout for smaller screens */}
+      {/* Card layout for smaller screens */}
       <div className="md:hidden space-y-4">
         {filtered.map((s) => (
           <div key={s.id} className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 space-y-2">

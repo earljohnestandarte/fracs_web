@@ -135,7 +135,7 @@ function RolesManagement() {
               const hasChanged = selectedRoleId !== u.role_id;
               return (
                 <tr key={u.id} className="hover:bg-gray-50 transition">
-                  <td className="px-4 py-3 max-w-xs break-words">{u.email}</td> {/* wrap long email */}
+                  <td className="px-4 py-3 max-w-xs break-words">{u.email}</td>
                   <td className="px-4 py-3 flex items-center gap-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRoleBadgeClasses(roleName)}`}>
                       {roleName}
@@ -143,7 +143,7 @@ function RolesManagement() {
                     <select
                       value={selectedRoleId}
                       onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                      className="p-1 border rounded-md focus:ring-2 focus:ring-indigo-500 max-w-[150px]" // limit width
+                      className="p-1 border rounded-md focus:ring-2 focus:ring-indigo-500 max-w-[150px]"
                       disabled={isUpdating}
                     >
                       {roles.map((r) => (
