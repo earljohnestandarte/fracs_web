@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { loginUser } from "../../api/authAPI";
+import { loginUser } from "../../api/authApi";
 import { useNavigate } from "react-router-dom";
 import Logo from "../../assets/images/fracs_logo.png";
 import { Eye, EyeOff } from "lucide-react";
