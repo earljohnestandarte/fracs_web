@@ -61,7 +61,7 @@ export const LoginPage = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5]"
+              className="w-full p-3 rounded-xl border text-white border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5]"
               placeholder="you@example.com"
               required
             />
@@ -75,7 +75,7 @@ export const LoginPage = () => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5] pr-12"
+                className="w-full p-3 rounded-xl border text-white border-gray-300 shadow-sm focus:ring-2 focus:ring-[#B22543] focus:outline-none placeholder-[#d9c3e5] pr-12"
                 placeholder="Enter password"
                 required
               />

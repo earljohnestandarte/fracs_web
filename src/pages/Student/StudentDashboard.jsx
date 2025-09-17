@@ -3,26 +3,38 @@ import Calendar from "../../components/Calendar/Calendar";
 import EventCard from "../../components/Cards/EventCard";
 import EventModal from "../../components/Modal/EventModal";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
+import { fetchAttendanceSummary, fetchRecentAttendance } from "../../api/attendanceApi";
 import Snackbar from "../../components/Snackbars/Snackbar";
 import Breadcrumb from "../../components/Breadcrumbs/Breadcrumb";
-import { Plus, Clock, CalendarDays, History } from "lucide-react"; // ✅ Lucide icons
+import { Plus, Clock, CalendarDays, History, CalendarX, AlertCircle } from "lucide-react"; // ✅ Lucide icons
 
 export default function StudentDashboard() {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
-  const [activeTab, setActiveTab] = useState("calendar");
+  const [activeTab, setActiveTab] = useState("events");
+  const [summary, setSummary] = useState(null);
+  const [recentAttendance, setRecentAttendance] = useState([]);
 
   const user = JSON.parse(localStorage.getItem("user"));
 
   useEffect(() => {
     const organizationId = user?.organization_id;
-    if (organizationId) {
+    const userId = user?.id;
+    if (organizationId && userId) {
       fetchEventsByOrganization(organizationId)
         .then((data) => setEvents(data))
         .catch((error) => console.error("Error fetching events:", error));
+
+      fetchAttendanceSummary(userId, organizationId)
+        .then((res) => setSummary(res.data));
+
+      fetchRecentAttendance(userId, organizationId)
+        .then((res) => setRecentAttendance(res.data));
+
     }
   }, []);
+
 
   const today = new Date();
   const localDate = today.toLocaleDateString("en-CA");
@@ -60,9 +72,49 @@ export default function StudentDashboard() {
     <div className="relative p-4 md:p-6 max-w-7xl mx-auto">
       <Breadcrumb pageName="Student Dashboard" />
 
+      {/* Attendance Summary */}
+      {summary && (
+        <div className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 shadow-md border border-white/40 backdrop-blur-sm">
+          <div className="flex items-center gap-2 mb-4">
+            <CalendarX className="w-6 h-6 text-indigo-500" />
+            <h2 className="text-xl font-bold text-gray-800 tracking-tight">
+              Attendance Summary
+            </h2>
+          </div>
+
+          {/* Recent absence */}
+          {recentAttendance.length > 0 &&
+            recentAttendance[0].status_name === "Absent" && (
+              <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-300 mb-3">
+                <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+                <p className="text-red-700 text-sm leading-relaxed">
+                  You were absent in{" "}
+                  <span className="font-semibold">
+                    {recentAttendance[0].event_title}
+                  </span>{" "}
+                  –{" "}
+                  {new Date(recentAttendance[0].end_date).toLocaleDateString(
+                    "en-US",
+                    { month: "short", day: "numeric" }
+                  )}
+                  .
+                </p>
+              </div>
+            )}
+
+          {/* Total absences */}
+          <p className="text-gray-700 text-sm">
+            You have a total of{" "}
+            <span className="font-bold text-red-600">{summary.Absent}</span>{" "}
+            absences this semester.
+          </p>
+        </div>
+      )}
+
+
       {/* Tabs */}
       <div className="flex space-x-2 border-b border-gray-200 mb-6">
-        {["calendar", "events"].map((tab) => (
+        {["events", "calendar"].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}

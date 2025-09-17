@@ -47,3 +47,30 @@ export const fetchLegendsByOrganization = async (organizationId) => {
     console.error("Error fetching legends by organization "+organizationId, error)
   }
 }
+
+export const fetchAttendanceSummary = async (studentId, organizationId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/attendances/student/${studentId}/summary`,
+      { params: { organizationId } }
+    );
+    return response.data || null;
+  } catch (error) {
+    console.error(`Error fetching attendance summary for student ${studentId}`, error);
+    return null;
+  }
+};
+
+export const fetchRecentAttendance = async (studentId, organizationId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/attendances/student/${studentId}/recent`,
+      { params: { organizationId } }
+    );
+    return response.data || [];
+  } catch (error) {
+    console.error(`Error fetching recent attendance for student ${studentId}`, error);
+    return [];
+  }
+};
+
