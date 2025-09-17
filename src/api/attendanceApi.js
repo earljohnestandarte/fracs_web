@@ -2,12 +2,15 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+const user = localStorage.getItem('user');
+
 export const fetchAttendanceByStudentId = async (studentId, organizationId) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/attendances/organization`, {
+    const response = await axios.get(`${API_BASE_URL}/attendances/student`, {
       params: { studentId, organizationId }, 
     });
-    return response.data;
+    console.log("Attendance response data:", response.data);
+    return response.data.data || []; // Ensure it returns an array
   } catch (error) {
     console.error('Error fetching attendance:', error);
     throw error;
@@ -16,8 +19,10 @@ export const fetchAttendanceByStudentId = async (studentId, organizationId) => {
 
 export const fetchAttendancesByOrganization = async (organizationId) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/attendances/organization/${organizationId}`);
-    return response.data
+    const response = await axios.get(`${API_BASE_URL}/attendances/organization`, {
+      params: { organizationId } 
+    });
+    return response.data|| []; // Ensure it returns an array
   } catch (error) {
     console.error('Error fetching attendances in organization: '+organizationId, error)
   }
@@ -25,8 +30,10 @@ export const fetchAttendancesByOrganization = async (organizationId) => {
 
 export const fetchAttendancesByEvent = async (organizationId, eventId) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/attendances/organization/${organizationId}/event/${eventId}`);
-    return response.data
+    const response = await axios.get(`${API_BASE_URL}/attendances/event`, {
+      params: { organizationId, eventId } 
+    });
+    return response.data.data || []; // Ensure it returns an array
   } catch(error) {
     console.error("Error fetching attendances in organization "+organizationId+" and event "+eventId, error)
   }
@@ -35,7 +42,7 @@ export const fetchAttendancesByEvent = async (organizationId, eventId) => {
 export const fetchLegendsByOrganization = async (organizationId) => {
   try {
     const response = await axios.get(`${API_BASE_URL}/organization/${organizationId}/legends`);
-    return response.data
+    return response.data || []; // Ensure it returns an array
   } catch (error) {
     console.error("Error fetching legends by organization "+organizationId, error)
   }

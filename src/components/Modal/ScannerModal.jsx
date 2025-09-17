@@ -54,7 +54,7 @@ const ScannerModal = ({ onClose, eventId, organizationId, setSnackbar, defaultTa
 
     try {
       setAttendanceLoading(true);
-      const res = await markUserAttendance(userId, eventId, recordedBy);
+      const res = await markUserAttendance(userId, parseInt(eventId), recordedBy);
       setSnackbar({
         visible: true,
         message: res.message || "Attendance marked successfully!",
@@ -219,7 +219,7 @@ const ScannerModal = ({ onClose, eventId, organizationId, setSnackbar, defaultTa
                     <span className="text-sm text-gray-500 truncate">({user.id})</span>
                   </div>
                   <button
-                    onClick={() => markAttendance(user.id, parseInt(current_user?.id))} // pass user.id as recordedBy
+                    onClick={() => markAttendance(parseInt(user.id), parseInt(current_user?.id))} // pass user.id as recordedBy
                     disabled={attendanceLoading}
                     className={`mt-3 sm:mt-0 px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 ${
                       attendanceLoading ? "opacity-70 cursor-not-allowed" : ""

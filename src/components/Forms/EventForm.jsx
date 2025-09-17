@@ -87,7 +87,7 @@ function EventForm({ onClose, onSuccess, initialData = null, mode = "create" }) 
       if (response.status === "success") {
         onSuccess(true, mode === "update" ? "✅ Event updated successfully!" : "🎉 Event created successfully!");
       } else {
-        onSuccess(false, response.message || `Failed to ${mode} event`);
+        onSuccess(false, response.datamessage || `Failed to ${mode} event`);
       }
     } catch (error) {
       console.error(`Failed to ${mode} event`, error);

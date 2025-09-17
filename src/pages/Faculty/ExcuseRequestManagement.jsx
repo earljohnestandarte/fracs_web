@@ -52,9 +52,9 @@ function ExcuseRequestManagement() {
   };
 
   const handleView = (excuseId) => {
-  if (!excuseId) return;
-  window.open(`${API_BASE_URL}/excuses/view/${excuseId}`, "_blank");
-};
+    if (!excuseId) return;
+    window.open(`${API_BASE_URL}/excuses/${excuseId}/file/view`, "_blank");
+  };
 
   const filteredExcuses = excuses
     .filter((excuse) => excuse.status === statusFilter)

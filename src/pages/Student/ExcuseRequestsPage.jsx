@@ -28,12 +28,12 @@ function ExcuseRequestsPage() {
 
   const handleView = (excuseId) => {
     if (!excuseId) return;
-    window.open(`${API_BASE_URL}/excuses/view/${excuseId}`, "_blank");
+    window.open(`${API_BASE_URL}/excuses/${excuseId}/file/view`, "_blank");
   };
 
   const handleDownload = (excuseId) => {
     if (!excuseId) return;
-    window.open(`${API_BASE_URL}/excuses/download/${excuseId}`, "_blank");
+    window.open(`${API_BASE_URL}/excuses/${excuseId}/file/download`, "_blank");
   };
 
   const closeEditModal = () => setEditingExcuse(null);

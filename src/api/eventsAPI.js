@@ -2,12 +2,17 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+const user = localStorage.getItem('user');
+
 export const fetchEventsByOrganization = async (organizationId) => {
   try {
     const response = await axios.get(
-      `${API_BASE_URL}/events/organization/${organizationId}`
-    );
-    return response.data;
+      `${API_BASE_URL}/events/organization`, {
+        params: { 
+          organizationId: organizationId,
+        }
+      });
+    return response.data.data || []; // Ensure it returns an array
   } catch (error) {
     console.error("Error fetching events:", error);
     throw error;
@@ -17,9 +22,11 @@ export const fetchEventsByOrganization = async (organizationId) => {
 export const fetchCategories = async (organizationId) => {
   try {
     const response = await axios.get(
-      `${API_BASE_URL}/categories/organization/${organizationId}`
+      `${API_BASE_URL}/categories/organization`, {
+        params: { organizationId: organizationId }
+      }
     );
-    return response.data;
+    return response.data || []; // Ensure it returns an array
   } catch(error){
     console.error("Error fetching categories: ", error);
   }
@@ -28,9 +35,11 @@ export const fetchCategories = async (organizationId) => {
 export const fetchImportances = async (organizationId) => {
   try{
     const response = await axios.get(
-      `${API_BASE_URL}/event_importances/organization/${organizationId}`
+      `${API_BASE_URL}/event-importances/organization`, {
+        params: { organizationId: organizationId }
+      }
     );
-    return response.data;
+    return response.data || []; // Ensure it returns an array
   } catch(error){
     console.error("Error fetching importances: ", error)
   }
@@ -38,10 +47,15 @@ export const fetchImportances = async (organizationId) => {
 
 export const fetchAudiences = async (organizationId) => {
   try{
-    const response = await axios.get(
-      `${API_BASE_URL}/organization/${organizationId}/audiences`
+    const response = await axios.get(`${API_BASE_URL}/organization/audiences`,
+      { 
+        params: { 
+          organizationId: organizationId,
+          roleId: user ? JSON.parse(user).role_id : null
+        } 
+      }
     );
-    return response.data;
+    return response.data.data || []; // Ensure it returns an array
   } catch(error) {
     console.error("Error fetching audiences: ", error)
   }
@@ -53,7 +67,7 @@ export const createEvent = async (eventData) => {
       `${API_BASE_URL}/events/create`,
       eventData
     );
-    return response.data;
+    return response.data || null;
   } catch (error) {
     console.error("Error creating event:", error);
     throw error;
@@ -75,7 +89,7 @@ export const updateEvent = async (newEventData) => {
         },
       }
     );
-    return response.data;
+    return response.data || null;
   } catch (error) {
     console.error("Error updating event:", error.response?.data || error.message);
     throw error;
@@ -88,12 +102,13 @@ export const deleteEvent = async (eventId, organizationId) => {
 
   try {
     const response = await axios.delete(
-      `${API_BASE_URL}/events/${eventId}?organizationId=${organizationId}`, 
+      `${API_BASE_URL}/events/${eventId}`, 
       {
         headers: { "Content-Type": "application/json" },
+        params: { organizationId: organizationId }
       }
     );
-    return response.data;
+    return response.data || null;
   } catch (error) {
     console.error(
       "Error deleting event:",
