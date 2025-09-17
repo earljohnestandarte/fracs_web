@@ -4,15 +4,23 @@ import Calendar from "../../components/Calendar/Calendar";
 import EventCard from "../../components/Cards/EventCard";
 import EventModal from "../../components/Modal/EventModal";
 import Snackbar from "../../components/Snackbars/Snackbar";
+import { fetchOrganizationAttendanceSummary, fetchProgramAttendanceSummary, fetchYearLevelAttendanceSummary } from "../../api/attendanceApi";
 import { fetchEventsByOrganization, API_BASE_URL } from "../../api/eventsAPI";
 import { fetchExcusesByOrganization, updateExcuseRequest } from "../../api/excuseApi";
-import { Plus, Clock, CalendarDays, ClipboardList, CircleCheckBig, X } from "lucide-react";
+import { Plus, Clock, CalendarDays, ClipboardList, CircleCheckBig, X, BarChart3, PieChart, TrendingUp } from "lucide-react";
+import { Bar, Pie } from "react-chartjs-2";
+import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement } from "chart.js";
+import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
+import "react-circular-progressbar/dist/styles.css"
 
 export default function FacultyDashboard() {
   const [excuses, setExcuses] = useState([]);
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [snackbar, setSnackbar] = useState({ visible: false, message: "", type: "success" });
+  const [organizationAttendanceSummary, setOrganizationAttendanceSummary] = useState(null);
+  const [programAttendanceSummary, setProgramAttendanceSummary] = useState(null);
+  const [yearLevelAttendanceSummary, setYearLevelAttendanceSummary] = useState(null);
   const [activeTab, setActiveTab] = useState("calendar"); // calendar, events, excuses
 
   const user = JSON.parse(localStorage.getItem("user"));
@@ -36,6 +44,22 @@ export default function FacultyDashboard() {
     }
   }, [organizationId]);
 
+  useEffect(() => {
+    if (organizationId) {
+      fetchOrganizationAttendanceSummary(organizationId)
+        .then(data => setOrganizationAttendanceSummary(data))
+        .catch(err => console.error(err));
+
+      fetchProgramAttendanceSummary(organizationId)
+        .then(data => setProgramAttendanceSummary(data))
+        .catch(err => console.error(err));
+
+      fetchYearLevelAttendanceSummary(organizationId)
+        .then(data => setYearLevelAttendanceSummary(data))
+        .catch(err => console.error(err));
+    }
+  }, [organizationId]);
+
   const handleStatusUpdate = async (excuseId, newStatus) => {
     try {
       await updateExcuseRequest(excuseId, newStatus, user?.id);
@@ -52,11 +76,72 @@ export default function FacultyDashboard() {
   const today = new Date();
   const localDate = today.toLocaleDateString("en-CA");
 
-  const eventsToday = events.filter((event) => event.end_date === localDate);
-  const recentEvents = events.filter((event) => event.end_date < localDate);
-  const upcomingEvents = events.filter((event) => event.end_date > localDate);
+  // Register Chart.js components (required for react-chartjs-2 v4+)
+  ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
+
+  // Helper to normalize various date formats to YYYY-MM-DD (ISO date)
+  const toISODate = (input) => {
+    if (!input) return null;
+    try {
+      // If input already looks like YYYY-MM-DD, keep it
+      if (/^\d{4}-\d{2}-\d{2}$/.test(input)) return input;
+      const d = new Date(input);
+      if (isNaN(d)) return null;
+      return d.toISOString().split('T')[0];
+    } catch (err) {
+      return null;
+    }
+  };
+
+  // Determine events that include today (start_date <= today <= end_date)
+  const eventsToday = events.filter((event) => {
+    const start = toISODate(event.start_date || event.start);
+    const end = toISODate(event.end_date || event.end || event.start_date);
+    if (start && end) {
+      return start <= localDate && localDate <= end;
+    }
+    // Fallback: if only one date present, match exact
+    if (start) return start === localDate;
+    if (end) return end === localDate;
+    return false;
+  });
+
+  const recentEvents = events.filter((event) => {
+    const end = toISODate(event.end_date || event.end || event.start_date);
+    return end ? end < localDate : false;
+  });
+
+  const upcomingEvents = events.filter((event) => {
+    const start = toISODate(event.start_date || event.start);
+    return start ? start > localDate : false;
+  });
 
   const pendingExcuses = excuses.filter((excuse) => excuse.status === "pending");
+
+  const totalRate = organizationAttendanceSummary?.data?.AttendanceRate ?? 0;
+
+  const programData = {
+    labels: programAttendanceSummary?.data?.map((p) => p.program) || [],
+    datasets: [
+      {
+        label: "Attendance Rate (%)",
+        data: programAttendanceSummary?.data?.map((p) => p.AttendanceRate) || [],
+        backgroundColor: "#4f46e5",
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const yearLevelData = {
+    labels: yearLevelAttendanceSummary?.data?.map((y) => `Year ${y.year_level}`) || [],
+    datasets: [
+      {
+        data: yearLevelAttendanceSummary?.data?.map((y) => y.AttendanceRate) || [],
+        backgroundColor: ["#4f46e5", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6"],
+        borderWidth: 1,
+      },
+    ],
+  };
 
   // Render Event Sections
   const renderEventSection = (title, color, Icon, eventList) => (
@@ -83,6 +168,196 @@ export default function FacultyDashboard() {
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto">
       <Breadcrumb pageName="Faculty Dashboard" />
+      {organizationAttendanceSummary && programAttendanceSummary && yearLevelAttendanceSummary && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          
+          {/* Total Attendance */}
+          <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-indigo-500" />
+                Organization Total Attendance
+              </h3>
+            </div>
+
+            {/* Circular Progress */}
+            <div className="flex flex-col items-center justify-center space-y-4">
+              <div className="w-32 h-32">
+                <CircularProgressbar
+                  value={Math.min(Math.max(totalRate, 0), 100)}
+                  text={`${Math.min(Math.max(totalRate, 0), 100)}%`}
+                  strokeWidth={12}
+                  styles={buildStyles({
+                    textColor: "#111827",
+                    pathColor: "url(#attendanceGradient)",
+                    trailColor: "#f3f4f6",
+                    textSize: "18px",
+                  })}
+                />
+                {/* Gradient for path */}
+                <svg style={{ height: 0 }}>
+                  <defs>
+                    <linearGradient id="attendanceGradient" gradientTransform="rotate(90)">
+                      <stop offset="0%" stopColor="#6366f1" />
+                      <stop offset="100%" stopColor="#4f46e5" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              {/* Footer date */}
+              <p className="text-xs text-gray-500">
+                as of {new Date().toLocaleDateString()}
+              </p>
+            </div>
+
+            {/* Stats footer */}
+            <div className="mt-6 grid grid-cols-2 gap-4 text-center">
+              <div className="p-3 bg-indigo-50 rounded-xl">
+                <p className="text-sm font-medium text-indigo-600">Total Events</p>
+                <p className="text-lg font-semibold text-gray-800">
+                  {organizationAttendanceSummary?.data?.TotalEvents || 0}
+                </p>
+              </div>
+              <div className="p-3 bg-green-50 rounded-xl">
+                <p className="text-sm font-medium text-green-600">Attendance Rate</p>
+                <p className="text-lg font-semibold text-gray-800">
+                  {Math.min(Math.max(totalRate, 0), 100)}%
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Program Attendance - Bar Chart */}
+          <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 flex-1 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-green-500" />
+                By Program Attendance
+              </h3>
+            </div>
+
+            {/* Bar Chart */}
+            <div className="h-56">
+              <Bar
+                data={{
+                  labels: programAttendanceSummary?.data?.map((p) => p.program) || [],
+                  datasets: [
+                    {
+                      label: "Attendance Rate (%)",
+                      data: programAttendanceSummary?.data?.map((p) =>
+                        parseFloat(p.AttendanceRate) || 0
+                      ),
+                      backgroundColor: ["#34d399", "#60a5fa", "#fbbf24", "#f87171"], // distinct program colors
+                      borderRadius: 8,
+                      barThickness: 30,
+                    },
+                  ],
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      callbacks: {
+                        label: (context) => `${context.raw}% attendance`,
+                      },
+                    },
+                  },
+                  animation: { duration: 800, easing: "easeOutQuart" },
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: { stepSize: 20, callback: (val) => `${val}%` },
+                      grid: { drawBorder: false, color: "#e5e7eb" },
+                    },
+                    x: {
+                      grid: { display: false },
+                      ticks: { font: { weight: "600" }, color: "#374151" },
+                    },
+                  },
+                }}
+              />
+            </div>
+
+            {/* Footer */}
+            <p className="mt-4 text-xs text-gray-500 text-center">
+              as of {new Date().toLocaleDateString()}
+            </p>
+          </div>
+
+
+          {/* Year Level Attendance - Pie Chart */}
+          <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <PieChart className="w-5 h-5 text-pink-500" />
+                By Year Level Attendance
+              </h3>
+            </div>
+
+            {/* Pie Chart */}
+            <div className="h-56 flex items-center justify-center">
+              <Pie
+                data={{
+                  labels: yearLevelAttendanceSummary?.data?.map((y) => `Year ${y.year_level}`) || [],
+                  datasets: [
+                    {
+                      label: "Attendance Rate (%)",
+                      data: yearLevelAttendanceSummary?.data?.map((y) =>
+                        parseFloat(y.AttendanceRate) || 0
+                      ),
+                      backgroundColor: [
+                        "#f87171", // red
+                        "#60a5fa", // blue
+                        "#34d399", // green
+                        "#fbbf24", // yellow
+                      ],
+                      borderWidth: 2,
+                      borderColor: "#fff",
+                      hoverOffset: 8,
+                    },
+                  ],
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      position: "bottom",
+                      labels: {
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        padding: 20,
+                        color: "#374151",
+                        font: { size: 12, weight: "600" },
+                      },
+                    },
+                    tooltip: {
+                      callbacks: {
+                        label: (context) => `${context.label}: ${context.raw}%`,
+                      },
+                    },
+                  },
+                  animation: { duration: 900, easing: "easeOutQuart" },
+                }}
+              />
+            </div>
+
+            {/* Footer */}
+            <p className="mt-4 text-xs text-gray-500 text-center">
+              as of {new Date().toLocaleDateString()}
+            </p>
+          </div>
+
+        </div>
+      )}
+
 
       {/* Tabs */}
       <div className="flex flex-wrap md:flex-nowrap overflow-x-auto border-b border-gray-200 mb-6">

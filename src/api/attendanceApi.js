@@ -74,3 +74,54 @@ export const fetchRecentAttendance = async (studentId, organizationId) => {
   }
 };
 
+export const fetchOrganizationAttendanceSummary = async (organizationId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/attendances/organization/summary`, {
+        params: {
+          organizationId: organizationId
+        }
+      }
+    );
+    return response.data || null;
+  }
+  catch (error) {
+    console.error(`Error fetching organization attendance summary for organization ${organizationId}`, error);
+    return null;
+  }
+}
+
+export const fetchProgramAttendanceSummary = async (organizationId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/attendances/organization/summary-by-program`, {
+        params: {
+          organizationId: organizationId
+        }
+      }
+    );
+    return response.data || null;
+  }
+  catch (error) {
+    console.error(`Error fetching program attendance summary for organization ${organizationId}`, error);
+    return null;
+  }
+}
+
+export const fetchYearLevelAttendanceSummary = async (organizationId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/attendances/organization/summary-by-year-level`, {
+        params: {
+          organizationId: organizationId 
+        }
+      }
+    );
+    return response.data || null;
+  } 
+  catch (error) {
+    console.error(`Error fetching year level attendance summary for organization ${organizationId}`, error);
+    return null;
+  }
+}
+
