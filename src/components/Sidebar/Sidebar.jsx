@@ -51,6 +51,28 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     }
   }, [sidebarExpanded]);
 
+    // auto-close sidebar on navigation links when on mobile/ipad (below lg breakpoint)
+    useEffect(() => {
+        const onLinkClick = (e) => {
+            if (!sidebar.current) return;
+            const anchor = e.target.closest && e.target.closest('a');
+            if (!anchor) return;
+            // only consider anchors inside our sidebar
+            if (!sidebar.current.contains(anchor)) return;
+            const href = anchor.getAttribute('href');
+            if (!href) return;
+            // ignore hash anchors and external links
+            if (href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:')) return;
+            // treat internal route (starts with /) as navigation: close sidebar on small screens
+            if (href.startsWith('/') && typeof window !== 'undefined' && window.innerWidth < 1024) {
+                setSidebarOpen(false);
+            }
+        };
+
+        document.addEventListener('click', onLinkClick);
+        return () => document.removeEventListener('click', onLinkClick);
+    }, [setSidebarOpen]);
+
   // Get user details from localStorage
   const user = JSON.parse(localStorage.getItem('user'));
   const role_id = parseInt(user.role_id);
