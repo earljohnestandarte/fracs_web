@@ -4,9 +4,9 @@ import Calendar from "../../components/Calendar/Calendar";
 import EventCard from "../../components/Cards/EventCard";
 import EventModal from "../../components/Modal/EventModal";
 import Snackbar from "../../components/Snackbars/Snackbar";
-import { fetchEventsByOrganization } from "../../api/eventsAPI";
+import { fetchEventsByOrganization, API_BASE_URL } from "../../api/eventsAPI";
 import { fetchExcusesByOrganization, updateExcuseRequest } from "../../api/excuseApi";
-import { Plus, Clock, CalendarDays, ClipboardList } from "lucide-react";
+import { Plus, Clock, CalendarDays, ClipboardList, CircleCheckBig, X } from "lucide-react";
 
 export default function FacultyDashboard() {
   const [excuses, setExcuses] = useState([]);
@@ -148,7 +148,7 @@ export default function FacultyDashboard() {
                         <td className="px-6 py-4">
                           {excuse.file_path ? (
                             <a
-                              href={JSON.parse(excuse.file_path)[0]}
+                              href={`${API_BASE_URL}/excuses/${excuse.id}/file/view`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline"
@@ -167,13 +167,13 @@ export default function FacultyDashboard() {
                             className="px-3 py-1 text-sm font-medium text-white bg-green-500 hover:bg-green-600 rounded-lg shadow-sm transition-colors"
                             onClick={() => handleStatusUpdate(excuse.id, "approved")}
                           >
-                            Approve
+                            <CircleCheckBig />
                           </button>
                           <button
                             className="px-3 py-1 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm transition-colors"
                             onClick={() => handleStatusUpdate(excuse.id, "rejected")}
                           >
-                            Reject
+                            <X />
                           </button>
                         </td>
                       </tr>
@@ -193,7 +193,7 @@ export default function FacultyDashboard() {
                       <p className="text-gray-600 break-words">{excuse.email}</p>
                       {excuse.file_path ? (
                         <a
-                          href={JSON.parse(excuse.file_path)[0]}
+                          href={`${API_BASE_URL}/excuses/${excuse.id}/file/view`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline text-sm"
@@ -211,7 +211,7 @@ export default function FacultyDashboard() {
                           Approve
                         </button>
                         <button
-                          className="flex-1 px-3 py-1 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm transition-colors"
+                          className="flex-1 px-3  py-1 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm transition-colors"
                           onClick={() => handleStatusUpdate(excuse.id, "rejected")}
                         >
                           Reject
