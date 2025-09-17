@@ -7,14 +7,18 @@ import {
   updateEvent
 } from "../../api/eventsAPI";
 
-function EventForm({ onClose, onSuccess, initialData = null, mode = "create" }) {
+function EventForm({ onClose, onSuccess, initialData = null, mode = "create", selectedDate = null }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     title: "",
     description: "",
     location: "",
-    start_date: "",
-    end_date: "",
+    start_date: selectedDate?.start
+      ? selectedDate.start.toISOString().split("T")[0]
+      : "",
+    end_date: selectedDate?.end
+      ? selectedDate.end.toISOString().split("T")[0]
+      : "",
     start_time: "",
     end_time: "",
     category_id: "",
@@ -44,6 +48,41 @@ function EventForm({ onClose, onSuccess, initialData = null, mode = "create" }) 
       })
       .catch(console.error);
   }, [user?.organization_id]);
+
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        title: initialData.title || "",
+        description: initialData.description || "",
+        location: initialData.location || "",
+        start_date: initialData.start_date || "",
+        end_date: initialData.end_date || "",
+        start_time: initialData.start_time || "",
+        end_time: initialData.end_time || "",
+        category_id: initialData.category_id || "",
+        importance_id: initialData.importance_id || "",
+        audience: initialData.audience || [],
+      });
+    } else {
+      setForm({
+        title: "",
+        description: "",
+        location: "",
+        start_date: selectedDate?.start
+          ? selectedDate.start.toISOString().split("T")[0]
+          : "",
+        end_date: selectedDate?.end
+          ? selectedDate.end.toISOString().split("T")[0]
+          : "",
+        start_time: "",
+        end_time: "",
+        category_id: "",
+        importance_id: "",
+        audience: [],
+      });
+    }
+  }, [initialData, selectedDate]);
+
 
   const groupedAudiences = useMemo(() => {
     return audiences.reduce((acc, aud) => {
@@ -78,17 +117,19 @@ function EventForm({ onClose, onSuccess, initialData = null, mode = "create" }) 
       };
 
       let response;
-      if (mode === "update") {
-        response = await updateEvent(eventData); // 👈 call PUT
-      } else {
-        response = await createEvent(eventData); // 👈 call POST
+
+      try {
+        if (mode === "update") {
+          await updateEvent({ ...eventData, id: initialData?.id });
+          onSuccess(true, "Event updated successfully!");
+        } else {
+          await createEvent(eventData);
+          onSuccess(true, "Event created successfully!");
+        }
+      } catch (err) {
+        onSuccess(false, "Failed to save event.");
       }
 
-      if (response.status === "success") {
-        onSuccess(true, mode === "update" ? "✅ Event updated successfully!" : "🎉 Event created successfully!");
-      } else {
-        onSuccess(false, response.datamessage || `Failed to ${mode} event`);
-      }
     } catch (error) {
       console.error(`Failed to ${mode} event`, error);
       onSuccess(false, `Something went wrong while trying to ${mode} event`);

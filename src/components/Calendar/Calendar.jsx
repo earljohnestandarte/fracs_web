@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
+import EventForm from "../Forms/EventForm";
 import Breadcrumb from "../Breadcrumbs/Breadcrumb";
+import Snackbar from "../Snackbars/Snackbar";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
 
 const Calendar = () => {
@@ -11,6 +13,30 @@ const Calendar = () => {
   const monthName = currentDate.toLocaleString("default", { month: "long" });
   const year = currentDate.getFullYear();
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const [selectedDate, setSelectedDate] = useState(null);  
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedRange, setSelectedRange] = useState(null); 
+  const [showModal, setShowModal] = useState(false);
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', type: 'success' });
+
+  // Safe setters to avoid runtime ReferenceError if HMR produced a stale module
+  const selectEvent = (ev) => {
+    if (typeof setSelectedEvent === 'function') {
+      setSelectedEvent(ev);
+    } else {
+      console.warn('selectEvent: setSelectedEvent is not a function');
+    }
+  };
+  const clearSelectedEvent = () => {
+    if (typeof setSelectedEvent === 'function') {
+      setSelectedEvent(null);
+    } else {
+      console.warn('clearSelectedEvent: setSelectedEvent is not a function');
+    }
+  };
+
+  
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -91,18 +117,40 @@ const Calendar = () => {
               className={`relative min-h-[80px] sm:min-h-[100px] p-1 border border-gray-100 hover:bg-gray-50 transition
                 ${currentMonth ? "bg-white" : "bg-gray-50 text-gray-400"}
                 ${isToday ? "ring-2 ring-[#8d2578]" : ""}`}
+              onClick={() => {
+                setSelectedRange({ start: date, end: date });
+                clearSelectedEvent();
+                setShowModal(true);
+              }}
+              onMouseDown={() => {
+                setSelectedRange({ start: date, end: date });
+              }}
+              onMouseEnter={() => {
+                if (selectedRange?.start) {
+                  setSelectedRange((prev) => ({ ...prev, end: date }));
+                }
+              }}
+              onMouseUp={() => {
+                setShowModal(true);
+              }}
             >
               <div className="absolute top-1 right-1 text-xs font-semibold">{date.getDate()}</div>
               <div className="mt-5 space-y-0.5 overflow-hidden">
                 {dayEvents.slice(0, 2).map(ev => (
                   <div
                     key={ev.id}
-                    className={`truncate px-2 py-0.5 rounded text-[10px] sm:text-xs font-medium ${eventColor(ev.importance)}`}
+                    className={`truncate px-2 py-0.5 rounded text-[10px] sm:text-xs font-medium cursor-pointer ${eventColor(ev.importance)}`}
                     title={ev.title}
+                    onClick={(e) => {
+                      e.stopPropagation(); // prevent triggering day click
+                      selectEvent(ev);
+                      setShowModal(true);
+                    }}
                   >
                     {ev.title}
                   </div>
                 ))}
+
                 {dayEvents.length > 2 && (
                   <span className="text-[8px] sm:text-[10px] text-gray-500">
                     +{dayEvents.length - 2} more
@@ -325,6 +373,57 @@ const Calendar = () => {
           {view === "day" && renderDayView()}
         </div>
       </section>
+
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+          <div className="bg-white p-6 rounded-lg w-full shadow-lg relative max-w-2xl">
+            <button
+              onClick={() => {
+                setShowModal(false);   
+                setSelectedEvent(null); 
+              }}
+              className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
+            >
+              ✕
+            </button>
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">
+              {selectedEvent ? "Edit Event" : "Create New Event"}
+            </h2>
+            <EventForm
+              mode={selectedEvent ? "update" : "create"}
+              initialData={selectedEvent}
+              selectedDate={selectedRange}
+              onClose={() => {
+                setShowModal(false);
+                setSelectedEvent(null);
+              }}
+              onSuccess={(success, msg) => {
+                setSnackbar({
+                  open: true,
+                  message: msg || (selectedEvent ? "Event updated successfully!" : "Event created successfully!"),
+                  type: success ? "success" : "error",
+                });
+
+                setShowModal(false);
+                setSelectedEvent(null);
+
+                const user = JSON.parse(localStorage.getItem("user"));
+                fetchEventsByOrganization(user.organization_id)
+                  .then((data) => setEvents(data))
+                  .catch(console.error);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {snackbar.open && (
+        <Snackbar
+          message={snackbar.message}
+          type={snackbar.type}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+        />
+      )}
     </>
   );
 };

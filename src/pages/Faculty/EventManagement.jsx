@@ -7,7 +7,7 @@ import Snackbar from '../../components/Snackbars/Snackbar';
 
 function EventManagement() {
   const [showForm, setShowForm] = useState(false);
-  const [editingEvent, setEditingEvent] = useState(null); // ✅ track event being edited
+  const [editingEvent, setEditingEvent] = useState(null); // track event being edited
   const [snackbar, setSnackbar] = useState({ open: false, message: '', type: 'success' });
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -51,7 +51,7 @@ function EventManagement() {
         </button>
       </div>
 
-      {/* ✅ Pass setter into EventsTable so it can trigger editing */}
+      {/* Pass setter into EventsTable so it can trigger editing */}
       <EventsTable 
         setSnackbar={setSnackbar} 
         onEdit={(event) => {
