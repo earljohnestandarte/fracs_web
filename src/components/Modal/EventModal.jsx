@@ -120,14 +120,25 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
           </div>
           {/* Actions */}
           <div className="px-6 py-4 border-t flex justify-end">
-            {roleId === 2 ? (() => {
+            {([1, 2].includes(parseInt(roleId)) ? (() => {
               // Build event start and end Date objects
               const now = new Date();
               const eventStart = new Date(`${event.start_date}T${event.start_time}`);
               const eventEnd = new Date(`${event.end_date}T${event.end_time}`);
 
-              if (now < eventStart) {
-                // Before event
+              const validStart = !isNaN(eventStart.getTime());
+              const validEnd = !isNaN(eventEnd.getTime());
+
+              // 1 hour window before start to 1 hour after end
+              const startWindow = validStart ? new Date(eventStart.getTime() - 60 * 60 * 1000) : null;
+              const endWindow = validEnd ? new Date(eventEnd.getTime() + 60 * 60 * 1000) : null;
+
+              const isBeforeWindow = validStart ? now < startWindow : false;
+              const isInWindow = validStart && validEnd ? now >= startWindow && now <= endWindow : (validStart && now >= (startWindow || eventStart));
+              const isAfterWindow = validEnd ? now > endWindow : false;
+
+              if (isBeforeWindow) {
+                // Before event window
                 return (
                   <button
                     onClick={() => setShowExcuseModal(true)}
@@ -136,8 +147,8 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                     Can't Attend
                   </button>
                 );
-              } else if (now >= eventStart && now <= eventEnd) {
-                // During event
+              } else if (isInWindow) {
+                // During allowed window (1 hour before start -> 1 hour after end)
                 return (
                   <button
                     onClick={() => setShowScanner(true)}
@@ -146,8 +157,8 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                     Start Attendance
                   </button>
                 );
-              } else {
-                // After event
+              } else if (isAfterWindow) {
+                // After window
                 return (
                   <button
                     onClick={() => setShowExcuseModal(true)}
@@ -157,6 +168,16 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
                   </button>
                 );
               }
+
+              // Fallback
+              return (
+                <button
+                  onClick={() => setShowExcuseModal(true)}
+                  className="px-5 py-2.5 rounded-lg bg-gradient-to-br from-[#792121] via-[#8d2578] to-[#a730a1] text-white text-sm font-medium hover:bg-indigo-700 transition"
+                >
+                  Can’t attend?
+                </button>
+              );
             })() : (
               <button
                 onClick={() => setShowExcuseModal(true)}
@@ -164,7 +185,7 @@ const EventModal = ({ event, onClose, setSnackbar, roleId }) => {
               >
                 Can’t attend?
               </button>
-            )}
+            ))}
           </div>
         </div>
       </div>
