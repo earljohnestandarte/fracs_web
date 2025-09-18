@@ -4,19 +4,24 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const user = localStorage.getItem('user');
 
-export const fetchUsersByOrganization = async(organizationId) => {
-    try{
-      const response = await axios.get(`${API_BASE_URL}/users`, {
-          params: { 
-            organizationId: organizationId,
-            roleId: parseInt(user ? JSON.parse(user).role_id : null)
-          }
-      })
-      return response.data || []; // Ensure it returns an array
-    } catch(error){
-        console.error("Error fetching users by organization: ", error)
+export const fetchUsersByOrganization = async (organizationId) => {
+  try {
+    const user = localStorage.getItem("user");
+    const parsedUser = user ? JSON.parse(user) : null;
+    const roleId = parsedUser?.role_id ? parseInt(parsedUser.role_id) : null;
+
+    const params = { organizationId };
+    if (roleId !== null && !isNaN(roleId)) {
+      params.roleId = roleId;
     }
+
+    const response = await axios.get(`${API_BASE_URL}/users`, { params });
+    return response.data || [];
+  } catch (error) {
+    console.error("Error fetching users by organization: ", error);
+  }
 };
+
 
 export const fetchUserLimitOrganization = async(userId, organizationId) => {
   try{
