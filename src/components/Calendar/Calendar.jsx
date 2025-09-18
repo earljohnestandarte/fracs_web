@@ -4,7 +4,7 @@ import Breadcrumb from "../Breadcrumbs/Breadcrumb";
 import Snackbar from "../Snackbars/Snackbar";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
 
-const Calendar = () => {
+const Calendar = ({ roleId }) => {
   const today = new Date();
   const [currentDate, setCurrentDate] = useState(new Date(today));
   const [view, setView] = useState("month");
@@ -35,8 +35,6 @@ const Calendar = () => {
       console.warn('clearSelectedEvent: setSelectedEvent is not a function');
     }
   };
-
-  
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -118,19 +116,24 @@ const Calendar = () => {
                 ${currentMonth ? "bg-white" : "bg-gray-50 text-gray-400"}
                 ${isToday ? "ring-2 ring-[#8d2578]" : ""}`}
               onClick={() => {
+                // Only allow creating a new event if user is not a student (roleId !== 1)
+                if (parseInt(roleId) === 1) return;
                 setSelectedRange({ start: date, end: date });
                 clearSelectedEvent();
                 setShowModal(true);
               }}
               onMouseDown={() => {
+                if (parseInt(roleId) === 1) return;
                 setSelectedRange({ start: date, end: date });
               }}
               onMouseEnter={() => {
+                if (parseInt(roleId) === 1) return;
                 if (selectedRange?.start) {
                   setSelectedRange((prev) => ({ ...prev, end: date }));
                 }
               }}
               onMouseUp={() => {
+                if (parseInt(roleId) === 1) return;
                 setShowModal(true);
               }}
             >
@@ -144,6 +147,11 @@ const Calendar = () => {
                     onClick={(e) => {
                       e.stopPropagation(); // prevent triggering day click
                       selectEvent(ev);
+                      // If student, don't open edit modal; show snackbar instead
+                      if (parseInt(roleId) === 1) {
+                        setSnackbar({ open: true, message: "You do not have permission to edit events.", type: 'error' });
+                        return;
+                      }
                       setShowModal(true);
                     }}
                   >

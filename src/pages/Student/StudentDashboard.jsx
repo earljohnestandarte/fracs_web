@@ -130,7 +130,7 @@ export default function StudentDashboard() {
 
       {/* Content */}
       <div className="animate-fadeIn">
-        {activeTab === "calendar" && <Calendar />}
+        {activeTab === "calendar" && <Calendar roleId={user?.role_id} />}
         {activeTab === "events" && (
           <>
             {renderEventSection("Events Today", "text-blue-500", Clock, eventsToday)}
