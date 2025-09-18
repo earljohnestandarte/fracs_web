@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import EmailDropdown from "./EmailDropDown";
 import NotificationDropdown from "./NotificationDropDown";
 import AvatarDropdown from "./AvatarDropDown";
@@ -37,12 +36,12 @@ const Header = ({ email, sidebarOpen = false, setSidebarOpen = () => {} }) => {
             </svg>
           </button>
 
-          <Link to="/" className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <img src={LogoIcon} alt="Logo" className="h-8 w-8 rounded-md shadow-sm" />
             <span className="text-lg font-bold tracking-tight text-gray-800">
               FRACS Dashboard
             </span>
-          </Link>
+          </div>
         </div>
 
         {/* Right: User Info (uses separated dropdown components) */}
