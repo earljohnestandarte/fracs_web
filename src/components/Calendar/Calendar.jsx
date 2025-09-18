@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import EventForm from "../Forms/EventForm";
+import EventModal from "../Modal/EventModal";
 import Breadcrumb from "../Breadcrumbs/Breadcrumb";
 import Snackbar from "../Snackbars/Snackbar";
 import { fetchEventsByOrganization } from "../../api/eventsAPI";
@@ -147,11 +148,7 @@ const Calendar = ({ roleId }) => {
                     onClick={(e) => {
                       e.stopPropagation(); // prevent triggering day click
                       selectEvent(ev);
-                      // If student, don't open edit modal; show snackbar instead
-                      if (parseInt(roleId) === 1) {
-                        setSnackbar({ open: true, message: "You do not have permission to edit events.", type: 'error' });
-                        return;
-                      }
+                      // Always open modal. Students will see EventModal (read-only actions), others see EventForm for editing.
                       setShowModal(true);
                     }}
                   >
@@ -387,40 +384,56 @@ const Calendar = ({ roleId }) => {
           <div className="bg-white p-6 rounded-lg w-full shadow-lg relative max-w-2xl">
             <button
               onClick={() => {
-                setShowModal(false);   
-                setSelectedEvent(null); 
+                setShowModal(false);
+                setSelectedEvent(null);
               }}
               className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
             >
               ✕
             </button>
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">
-              {selectedEvent ? "Edit Event" : "Create New Event"}
-            </h2>
-            <EventForm
-              mode={selectedEvent ? "update" : "create"}
-              initialData={selectedEvent}
-              selectedDate={selectedRange}
-              onClose={() => {
-                setShowModal(false);
-                setSelectedEvent(null);
-              }}
-              onSuccess={(success, msg) => {
-                setSnackbar({
-                  open: true,
-                  message: msg || (selectedEvent ? "Event updated successfully!" : "Event created successfully!"),
-                  type: success ? "success" : "error",
-                });
 
-                setShowModal(false);
-                setSelectedEvent(null);
+            {/* If a student clicked an event, show EventModal (read-only details/actions). If non-student and editing/creating, show EventForm. */}
+            {parseInt(roleId) === 1 && selectedEvent ? (
+              <EventModal
+                event={selectedEvent}
+                onClose={() => {
+                  setShowModal(false);
+                  setSelectedEvent(null);
+                }}
+                setSnackbar={setSnackbar}
+                roleId={roleId}
+              />
+            ) : (
+              <>
+                <h2 className="text-xl font-semibold text-gray-800 mb-4">
+                  {selectedEvent ? "Edit Event" : "Create New Event"}
+                </h2>
+                <EventForm
+                  mode={selectedEvent ? "update" : "create"}
+                  initialData={selectedEvent}
+                  selectedDate={selectedRange}
+                  onClose={() => {
+                    setShowModal(false);
+                    setSelectedEvent(null);
+                  }}
+                  onSuccess={(success, msg) => {
+                    setSnackbar({
+                      open: true,
+                      message: msg || (selectedEvent ? "Event updated successfully!" : "Event created successfully!"),
+                      type: success ? "success" : "error",
+                    });
 
-                const user = JSON.parse(localStorage.getItem("user"));
-                fetchEventsByOrganization(user.organization_id)
-                  .then((data) => setEvents(data))
-                  .catch(console.error);
-              }}
-            />
+                    setShowModal(false);
+                    setSelectedEvent(null);
+
+                    const user = JSON.parse(localStorage.getItem("user"));
+                    fetchEventsByOrganization(user.organization_id)
+                      .then((data) => setEvents(data))
+                      .catch(console.error);
+                  }}
+                />
+              </>
+            )}
           </div>
         </div>
       )}
