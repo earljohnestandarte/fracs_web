@@ -17,6 +17,7 @@ function AttendanceManagement() {
 
   const [eventSearch, setEventSearch] = useState("");
   const [recordSearch, setRecordSearch] = useState("");
+  const [dateFilter, setDateFilter] = useState("all"); // all | week | month | year
 
   const user = JSON.parse(localStorage.getItem("user"));
 
@@ -68,9 +69,40 @@ function AttendanceManagement() {
   };
 
   // Filter events by search
-  const filteredEvents = organizationAttendances.filter((ev) =>
-    ev.event_title.toLowerCase().includes(eventSearch.toLowerCase())
-  );
+  const filteredEvents = organizationAttendances.filter((ev) => {
+    const matchesSearch = ev.event_title.toLowerCase().includes(eventSearch.toLowerCase());
+
+    if (!matchesSearch) return false;
+
+    if (dateFilter === "all") return true;
+
+    const start = new Date(ev.start_date);
+    if (isNaN(start)) return true;
+
+    const now = new Date();
+    const startOfWeek = (() => {
+      const d = new Date(now);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday as start
+      return new Date(d.setDate(diff));
+    })();
+
+    if (dateFilter === "week") {
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      return start >= startOfWeek && start <= endOfWeek;
+    }
+
+    if (dateFilter === "month") {
+      return start.getMonth() === now.getMonth() && start.getFullYear() === now.getFullYear();
+    }
+
+    if (dateFilter === "year") {
+      return start.getFullYear() === now.getFullYear();
+    }
+
+    return true;
+  });
 
   // per-event records are filtered inline when an event is expanded
 
@@ -88,16 +120,40 @@ function AttendanceManagement() {
         Attendance Management
       </h2>
 
-      {/* Event Search */}
-      <div className="mb-6 relative w-full md:w-1/2">
-        <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search events..."
-          value={eventSearch}
-          onChange={(e) => setEventSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm"
-        />
+      {/* Event Search + Date Filter */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:gap-4">
+        <div className="relative flex-1 sm:max-w-lg">
+          <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search events..."
+            value={eventSearch}
+            onChange={(e) => setEventSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm"
+          />
+        </div>
+
+        {/* Date filter segmented control */}
+        <div className="mt-3 sm:mt-0 flex items-center gap-2">
+          {[
+            { key: "all", label: "All" },
+            { key: "week", label: "This Week" },
+            { key: "month", label: "This Month" },
+            { key: "year", label: "This Year" },
+          ].map((opt) => (
+            <button
+              key={opt.key}
+              onClick={() => setDateFilter(opt.key)}
+              className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium transition border ${
+                dateFilter === opt.key
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Events List */}
