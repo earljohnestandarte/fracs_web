@@ -4,12 +4,14 @@ import {
   fetchAttendancesByEvent,
   fetchLegendsByOrganization,
 } from "../../api/attendanceApi";
-import { Search, Filter } from "lucide-react";
+import { Search, ChevronDown, ChevronUp } from "lucide-react";
 
 function AttendanceManagement() {
   const [organizationAttendances, setOrganizationAttendances] = useState([]);
-  const [eventAttendances, setEventAttendances] = useState([]);
+  const [eventAttendances, setEventAttendances] = useState({}); // map: event_id -> records[]
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [expandedEventId, setExpandedEventId] = useState(null);
+  const [loadingEventId, setLoadingEventId] = useState(null);
   const [legends, setLegends] = useState([]);
   const [activeLegend, setActiveLegend] = useState("All");
 
@@ -33,18 +35,35 @@ function AttendanceManagement() {
     }
   }, [user?.organization_id]);
 
-  // Handle view records
-  const handleViewRecords = async (event) => {
-    setSelectedEvent(event);
-    setActiveLegend("All"); // reset filter
+  // Toggle expand/collapse and load records for an event (cached)
+  const toggleExpand = async (event) => {
+    const id = event.event_id;
+    if (expandedEventId === id) {
+      setExpandedEventId(null);
+      return;
+    }
+
+    // open new event
+    setActiveLegend("All");
+    setRecordSearch("");
+    setExpandedEventId(id);
+
+    // If we already have data cached, skip fetching
+    if (eventAttendances[id]) return;
+
     try {
-      const data = await fetchAttendancesByEvent(
-        user.organization_id,
-        event.event_id
-      );
-      if (data) setEventAttendances(data);
+      setLoadingEventId(id);
+      const data = await fetchAttendancesByEvent(user.organization_id, id);
+      if (data) {
+        setEventAttendances((prev) => ({ ...prev, [id]: data }));
+      } else {
+        setEventAttendances((prev) => ({ ...prev, [id]: [] }));
+      }
     } catch (err) {
       console.error("Error fetching event attendances:", err);
+      setEventAttendances((prev) => ({ ...prev, [id]: [] }));
+    } finally {
+      setLoadingEventId(null);
     }
   };
 
@@ -53,18 +72,7 @@ function AttendanceManagement() {
     ev.event_title.toLowerCase().includes(eventSearch.toLowerCase())
   );
 
-  // Filter records by legend + search
-  const filteredRecords = eventAttendances.filter((record) => {
-    const matchesLegend =
-      activeLegend === "All" ||
-      legends.find((l) => l.name === activeLegend)?.name === record.status_name;
-
-    const matchesSearch =
-      record.user_id.toString().includes(recordSearch.toLowerCase()) ||
-      record.email.toLowerCase().includes(recordSearch.toLowerCase());
-
-    return matchesLegend && matchesSearch;
-  });
+  // per-event records are filtered inline when an event is expanded
 
   // Legend color mapping
   const legendColors = {
@@ -95,50 +103,191 @@ function AttendanceManagement() {
       {/* Events List */}
       <div className="bg-white border border-gray-200 rounded-2xl shadow-sm divide-y divide-gray-100">
         {filteredEvents.map((event) => (
-          <div
-            key={event.event_id}
-            className="flex flex-col md:flex-row md:items-center justify-between p-4 hover:bg-gray-50 transition cursor-pointer"
-          >
-            {/* Event Info */}
-            <div className="flex-1 flex flex-col md:flex-row md:items-center md:gap-4">
-              <div className="flex-1 flex flex-col gap-1">
-                {/* Event Title */}
-                <h3 className="text-gray-800 font-semibold text-sm md:text-base truncate">
-                  {event.event_title}
-                </h3>
+          <div key={event.event_id} className="flex flex-col">
+            <div className="flex flex-col md:flex-row md:items-center justify-between p-4 hover:bg-gray-50 transition cursor-pointer">
+              {/* Event Info */}
+              <div className="flex-1 flex flex-col md:flex-row md:items-center md:gap-4">
+                <div className="flex-1 flex flex-col gap-1">
+                  {/* Event Title */}
+                  <h3 className="text-gray-800 font-semibold text-sm md:text-base truncate">
+                    {event.event_title}
+                  </h3>
 
-                {/* Date, Time & Location */}
-                <p className="text-gray-500 text-xs md:text-sm">
-                  {new Date(event.start_date).toLocaleDateString()}{" "}
-                  {event.start_time.slice(0, 5)} - {event.end_time.slice(0, 5)} |{" "}
-                  {event.location}
-                </p>
+                  {/* Date, Time & Location */}
+                  <p className="text-gray-500 text-xs md:text-sm">
+                    {new Date(event.start_date).toLocaleDateString()}{" "}
+                    {event.start_time.slice(0, 5)} - {event.end_time.slice(0, 5)} |{" "}
+                    {event.location}
+                  </p>
+                </div>
+
+                {/* Legend Summary */}
+                <div className="flex gap-2 mt-2 md:mt-0 flex-wrap">
+                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600">
+                    Present: {event.Present}
+                  </span>
+                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600">
+                    Late: {event.Late}
+                  </span>
+                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600">
+                    Excused: {event.Excused}
+                  </span>
+                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-red-50 text-red-600">
+                    Absent: {event.Absent}
+                  </span>
+                </div>
               </div>
 
-              {/* Legend Summary */}
-              <div className="flex gap-2 mt-2 md:mt-0 flex-wrap">
-                <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600">
-                  Present: {event.Present}
-                </span>
-                <span className="px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600">
-                  Late: {event.Late}
-                </span>
-                <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600">
-                  Excused: {event.Excused}
-                </span>
-                <span className="px-2 py-1 text-xs font-medium rounded-full bg-red-50 text-red-600">
-                  Absent: {event.Absent}
-                </span>
-              </div>
+              {/* Expand / Collapse */}
+              <button
+                onClick={() => toggleExpand(event)}
+                className="mt-2 md:mt-0 ml-0 md:ml-4 px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs md:text-sm font-medium transition shadow-sm flex items-center gap-2"
+                aria-expanded={expandedEventId === event.event_id}
+              >
+                {loadingEventId === event.event_id ? (
+                  <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-gray-500" />
+                ) : expandedEventId === event.event_id ? (
+                  <ChevronUp className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </button>
             </div>
 
-            {/* View Records Button */}
-            <button
-              onClick={() => handleViewRecords(event)}
-              className="mt-2 md:mt-0 ml-0 md:ml-4 px-3 py-1.5 rounded-lg bg-gradient-to-br from-[#792121] to-[#a730a1] text-white text-xs md:text-sm font-medium hover:from-indigo-600 hover:to-purple-700 transition shadow-sm"
-            >
-              View Records
-            </button>
+            {/* Expanded records for this event */}
+            {expandedEventId === event.event_id && (
+              <div className="mt-4 bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 w-full">
+                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 md:mb-6 gap-2">
+                  <h3 className="text-lg md:text-xl font-semibold text-gray-900">
+                    Attendance Records — <span className="text-blue-600">{event.event_title}</span>
+                  </h3>
+
+                  {/* Legend Filters + Search */}
+                  <div className="flex flex-wrap items-center gap-2 md:gap-3 w-full md:w-auto">
+                    <button
+                      onClick={() => setActiveLegend("All")}
+                      className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium border shadow-sm transition ${
+                        activeLegend === "All"
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-gray-100 text-gray-600 border-gray-300 hover:bg-gray-200"
+                      }`}
+                    >
+                      All
+                    </button>
+                    {legends.map((legend) => (
+                      <button
+                        key={legend.id}
+                        onClick={() => setActiveLegend(legend.name)}
+                        className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium border shadow-sm transition ${
+                          activeLegend === legend.name
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : legendColors[legend.name?.trim()] ||
+                              "bg-gray-100 text-gray-700 border-gray-300"
+                        }`}
+                      >
+                        {legend.name}
+                      </button>
+                    ))}
+
+                    <div className="ml-auto relative w-full md:w-48 mt-2 md:mt-0">
+                      <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                      <input
+                        type="text"
+                        placeholder="Search by user/email..."
+                        value={recordSearch}
+                        onChange={(e) => setRecordSearch(e.target.value)}
+                        className="w-full pl-10 pr-3 py-2 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs md:text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Records Table / Cards */}
+                {((eventAttendances[event.event_id] || []).filter((record) => {
+                  const matchesLegend =
+                    activeLegend === "All" ||
+                    legends.find((l) => l.name === activeLegend)?.name === record.status_name;
+
+                  const matchesSearch =
+                    record.user_id.toString().includes(recordSearch.toLowerCase()) ||
+                    record.email.toLowerCase().includes(recordSearch.toLowerCase());
+
+                  return matchesLegend && matchesSearch;
+                })).length > 0 ? (
+                  <>
+                    <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                      <table className="min-w-full text-sm text-left">
+                        <thead className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wide sticky top-0">
+                          <tr>
+                            <th className="px-4 py-3">User ID</th>
+                            <th className="px-4 py-3">Email</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3">Value</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {((eventAttendances[event.event_id] || []).filter((record) => {
+                            const matchesLegend =
+                              activeLegend === "All" ||
+                              legends.find((l) => l.name === activeLegend)?.name === record.status_name;
+
+                            const matchesSearch =
+                              record.user_id.toString().includes(recordSearch.toLowerCase()) ||
+                              record.email.toLowerCase().includes(recordSearch.toLowerCase());
+
+                            return matchesLegend && matchesSearch;
+                          })).map((record, idx) => {
+                            const legend = legends.find((l) => l.name === record.status_name);
+                            return (
+                              <tr key={idx} className="hover:bg-gray-50 transition-colors">
+                                <td className="px-4 py-3">{record.user_id}</td>
+                                <td className="px-4 py-3">{record.email}</td>
+                                <td className="px-4 py-3 font-medium">
+                                  <span className={`px-2 py-1 rounded-full text-xs font-semibold border ${legendColors[legend?.name?.trim()] || "bg-gray-100 text-gray-700 border-gray-300"}`}>
+                                    {legend?.name || record.status_name}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3">{legend?.value || record.status_value}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="md:hidden space-y-3">
+                      {((eventAttendances[event.event_id] || []).filter((record) => {
+                        const matchesLegend =
+                          activeLegend === "All" ||
+                          legends.find((l) => l.name === activeLegend)?.name === record.status_name;
+
+                        const matchesSearch =
+                          record.user_id.toString().includes(recordSearch.toLowerCase()) ||
+                          record.email.toLowerCase().includes(recordSearch.toLowerCase());
+
+                        return matchesLegend && matchesSearch;
+                      })).map((record, idx) => {
+                        const legend = legends.find((l) => l.name === record.status_name);
+                        return (
+                          <div key={idx} className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 flex flex-col space-y-2">
+                            <div className="flex justify-between items-center">
+                              <span className="text-gray-500 text-xs">User ID: {record.user_id}</span>
+                              <span className={`px-2 py-1 rounded-full text-xs font-semibold border ${legendColors[legend?.name?.trim()] || "bg-gray-100 text-gray-700 border-gray-300"}`}>
+                                {legend?.name || record.status_name}
+                              </span>
+                            </div>
+                            <p className="text-gray-700 truncate">{record.email}</p>
+                            <p className="text-gray-600 text-sm">Value: {legend?.value || record.status_value}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-gray-500 text-center py-6">No attendance records found.</p>
+                )}
+              </div>
+            )}
           </div>
         ))}
 
@@ -148,142 +297,7 @@ function AttendanceManagement() {
           </div>
         )}
       </div>
-
-
-
-      {/* Event Records */}
-      {selectedEvent && (
-        <div className="mt-8 bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 md:mb-6 gap-2">
-            <h3 className="text-xl md:text-2xl font-semibold text-gray-900">
-              Attendance Records —{" "}
-              <span className="text-blue-600">{selectedEvent.event_title}</span>
-            </h3>
-
-            {/* Legend Filters + Search */}
-            <div className="flex flex-wrap items-center gap-2 md:gap-3 w-full md:w-auto">
-              <button
-                onClick={() => setActiveLegend("All")}
-                className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium border shadow-sm transition ${
-                  activeLegend === "All"
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-gray-100 text-gray-600 border-gray-300 hover:bg-gray-200"
-                }`}
-              >
-                All
-              </button>
-              {legends.map((legend) => (
-                <button
-                  key={legend.id}
-                  onClick={() => setActiveLegend(legend.name)}
-                  className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium border shadow-sm transition ${
-                    activeLegend === legend.name
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : legendColors[legend.name?.trim()] ||
-                        "bg-gray-100 text-gray-700 border-gray-300"
-                  }`}
-                >
-                  {legend.name}
-                </button>
-              ))}
-
-              <div className="ml-auto relative w-full md:w-48 mt-2 md:mt-0">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search by user/email..."
-                  value={recordSearch}
-                  onChange={(e) => setRecordSearch(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs md:text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Records Table / Cards */}
-          {filteredRecords.length > 0 ? (
-            <>
-              {/* Table for md+ */}
-              <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-                <table className="min-w-full text-sm text-left">
-                  <thead className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wide sticky top-0">
-                    <tr>
-                      <th className="px-4 py-3">User ID</th>
-                      <th className="px-4 py-3">Email</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredRecords.map((record, idx) => {
-                      const legend = legends.find(
-                        (l) => l.name === record.status_name
-                      );
-                      return (
-                        <tr
-                          key={idx}
-                          className="hover:bg-gray-50 transition-colors"
-                        >
-                          <td className="px-4 py-3">{record.user_id}</td>
-                          <td className="px-4 py-3">{record.email}</td>
-                          <td className="px-4 py-3 font-medium">
-                            <span
-                              className={`px-2 py-1 rounded-full text-xs font-semibold border ${
-                                legendColors[legend?.name?.trim()] ||
-                                "bg-gray-100 text-gray-700 border-gray-300"
-                              }`}
-                            >
-                              {legend?.name || record.status_name}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">{legend?.value || record.status_value}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Card layout for small screens */}
-              <div className="md:hidden space-y-3">
-                {filteredRecords.map((record, idx) => {
-                  const legend = legends.find(
-                    (l) => l.name === record.status_name
-                  );
-                  return (
-                    <div
-                      key={idx}
-                      className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 flex flex-col space-y-2"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-500 text-xs">
-                          User ID: {record.user_id}
-                        </span>
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold border ${
-                            legendColors[legend?.name?.trim()] ||
-                            "bg-gray-100 text-gray-700 border-gray-300"
-                          }`}
-                        >
-                          {legend?.name || record.status_name}
-                        </span>
-                      </div>
-                      <p className="text-gray-700 truncate">{record.email}</p>
-                      <p className="text-gray-600 text-sm">Value: {legend?.value || record.status_value}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-6">
-              No attendance records found.
-            </p>
-          )}
-        </div>
-      )}
     </div>
-
   );
 }
 
