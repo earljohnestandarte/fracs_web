@@ -4,6 +4,7 @@ import Calendar from "../../components/Calendar/Calendar";
 import EventCard from "../../components/Cards/EventCard";
 import EventModal from "../../components/Modal/EventModal";
 import Snackbar from "../../components/Snackbars/Snackbar";
+import LoadingOverlay from "../../components/Loaders/LoadingOverlay";
 import { fetchOrganizationAttendanceSummary, fetchProgramAttendanceSummary, fetchYearLevelAttendanceSummary } from "../../api/attendanceApi";
 import { fetchEventsByOrganization, API_BASE_URL } from "../../api/eventsAPI";
 import { fetchExcusesByOrganization, updateExcuseRequest } from "../../api/excuseApi";
@@ -22,42 +23,45 @@ export default function FacultyDashboard() {
   const [programAttendanceSummary, setProgramAttendanceSummary] = useState(null);
   const [yearLevelAttendanceSummary, setYearLevelAttendanceSummary] = useState(null);
   const [activeTab, setActiveTab] = useState("calendar"); // calendar, events, excuses
+  const [loading, setLoading] = useState(true);
 
   const user = JSON.parse(localStorage.getItem("user"));
   const organizationId = user?.organization_id;
 
-  // Fetch Excuses
+  // Load all dashboard data in parallel and show loader until complete
   useEffect(() => {
-    if (organizationId) {
-      fetchExcusesByOrganization(organizationId)
-        .then((data) => setExcuses(data))
-        .catch((err) => console.error(err));
+    if (!organizationId) {
+      setLoading(false);
+      return;
     }
-  }, [organizationId]);
+    let mounted = true;
+    setLoading(true);
 
-  // Fetch Events
-  useEffect(() => {
-    if (organizationId) {
-      fetchEventsByOrganization(organizationId)
-        .then((data) => setEvents(data))
-        .catch((err) => console.error(err));
-    }
-  }, [organizationId]);
+    Promise.all([
+      fetchExcusesByOrganization(organizationId),
+      fetchEventsByOrganization(organizationId),
+      fetchOrganizationAttendanceSummary(organizationId),
+      fetchProgramAttendanceSummary(organizationId),
+      fetchYearLevelAttendanceSummary(organizationId),
+    ])
+      .then(([excusesRes, eventsRes, orgSummaryRes, programRes, yearLevelRes]) => {
+        if (!mounted) return;
+        setExcuses(excusesRes || []);
+        setEvents(eventsRes || []);
+        setOrganizationAttendanceSummary(orgSummaryRes || null);
+        setProgramAttendanceSummary(programRes || null);
+        setYearLevelAttendanceSummary(yearLevelRes || null);
+      })
+      .catch((err) => {
+        console.error("Error loading dashboard data:", err);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
 
-  useEffect(() => {
-    if (organizationId) {
-      fetchOrganizationAttendanceSummary(organizationId)
-        .then(data => setOrganizationAttendanceSummary(data))
-        .catch(err => console.error(err));
-
-      fetchProgramAttendanceSummary(organizationId)
-        .then(data => setProgramAttendanceSummary(data))
-        .catch(err => console.error(err));
-
-      fetchYearLevelAttendanceSummary(organizationId)
-        .then(data => setYearLevelAttendanceSummary(data))
-        .catch(err => console.error(err));
-    }
+    return () => {
+      mounted = false;
+    };
   }, [organizationId]);
 
   const handleStatusUpdate = async (excuseId, newStatus) => {
@@ -167,6 +171,7 @@ export default function FacultyDashboard() {
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto">
+      <LoadingOverlay visible={loading} title="Loading dashboard" subtitle="Fetching events, attendance and reports…" />
       <Breadcrumb pageName="Faculty Dashboard" />
       {organizationAttendanceSummary && programAttendanceSummary && yearLevelAttendanceSummary && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
